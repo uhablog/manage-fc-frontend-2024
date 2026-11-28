@@ -80,9 +80,13 @@ const DisplayTeamDetail = ({
           <Grid2 xs={12}>
             <TeamDetailHeader
               convention_id={convention_id}
+              team_id={team_id}
               teamData={teamData}
               value={value}
               handleChange={handleChange}
+              onTeamUpdated={(updatedTeam) => {
+                setTeamData((current) => current ? { ...current, ...updatedTeam } : current);
+              }}
             />
             <CustomTabPanel value={value} index={0}>
               <TeamSummary
@@ -91,7 +95,7 @@ const DisplayTeamDetail = ({
               />
             </CustomTabPanel>
             <CustomTabPanel value={value} index={1}>
-              <TeamSquad team_id={team_id} auth0_user_id={teamData.auth0_user_id} />
+              <TeamSquad team_id={team_id} />
             </CustomTabPanel>
           </Grid2>
         </Grid2>
