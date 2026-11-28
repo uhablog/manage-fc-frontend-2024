@@ -55,22 +55,37 @@ export async function GET(
 export async function DELETE(
   request: NextRequest
 ) {
-  const accessTokenResult = await getAccessToken();
-  const body = await request.json();
-  const res = await fetch(`${process.env.API_ENDPOINT}/api/game`, {
-    method: 'DELETE',
-    headers: {
-      'Authorization': `Bearer ${accessTokenResult.accessToken}`,
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: JSON.stringify({
-      ...body
-    })
-  });
+  let accessToken: string;
+  try {
+    const token = await getAccessToken();
+    if (!token.accessToken) throw new Error('Missing access token');
+    accessToken = token.accessToken;
+  } catch {
+    return Response.json({ success: false, message: '認証が必要です。' }, { status: 401 });
+  }
 
-  const result = await res.json();
-  return Response.json({
-    ...result
-  });
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body.game_id !== 'string') {
+    return Response.json({ success: false, message: 'game_id は必須です。' }, { status: 400 });
+  }
+
+  try {
+    const response = await fetch(`${process.env.API_ENDPOINT}/api/game`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+        Accept: 'application/json'
+      },
+      body: JSON.stringify({ game_id: body.game_id })
+    });
+    const result = await response.json().catch(() => null);
+    if (result) return Response.json(result, { status: response.status });
+    return Response.json(
+      { success: false, message: '試合の削除に失敗しました。' },
+      { status: response.ok ? 502 : response.status }
+    );
+  } catch {
+    return Response.json({ success: false, message: '試合の削除に失敗しました。' }, { status: 502 });
+  }
 }
