@@ -6,6 +6,7 @@ import {
   Button,
   Card,
   CardContent,
+  Avatar,
   CircularProgress,
   Dialog,
   DialogActions,
@@ -18,6 +19,7 @@ import {
 
 type Props = {
   userId: string;
+  compact?: boolean;
 };
 
 const CACHE_BUSTER_PARAM = "t";
@@ -47,13 +49,14 @@ const loadImage = (src: string): Promise<HTMLImageElement> =>
     img.src = src;
   });
 
-const UserEmblem = ({ userId }: Props) => {
+const UserEmblem = ({ userId, compact = false }: Props) => {
   const [emblemUrl, setEmblemUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [cropDialogOpen, setCropDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [imageMeta, setImageMeta] = useState<ImageMeta | null>(null);
@@ -337,9 +340,8 @@ const UserEmblem = ({ userId }: Props) => {
   const imageWidth = imageMeta?.width ?? CROP_SIZE;
   const imageHeight = imageMeta?.height ?? CROP_SIZE;
 
-  return (
-    <>
-      <Card>
+  const editor = (
+      <Card elevation={0}>
         <CardContent>
           <Stack spacing={2}>
             <Typography variant="h6">チームエンブレム</Typography>
@@ -389,7 +391,25 @@ const UserEmblem = ({ userId }: Props) => {
           </Stack>
         </CardContent>
       </Card>
+  );
 
+  return (
+    <>
+      {compact ? (
+        <Stack alignItems="center" spacing={1}>
+          <Avatar src={emblemUrl || undefined} alt="チームエンブレム" sx={{ width: 76, height: 76, bgcolor: "grey.100" }}>
+            {loading ? <CircularProgress size={24} /> : "FC"}
+          </Avatar>
+          <Button size="small" variant="outlined" onClick={() => setEditDialogOpen(true)}>エンブレム編集</Button>
+        </Stack>
+      ) : editor}
+      {compact && (
+        <Dialog open={editDialogOpen} onClose={uploading ? undefined : () => setEditDialogOpen(false)} maxWidth="sm" fullWidth>
+          <DialogTitle>チームエンブレム</DialogTitle>
+          <DialogContent>{editor}</DialogContent>
+          <DialogActions><Button onClick={() => setEditDialogOpen(false)} disabled={uploading}>閉じる</Button></DialogActions>
+        </Dialog>
+      )}
       <Dialog
         open={cropDialogOpen}
         onClose={uploading ? undefined : handleCropCancel}
