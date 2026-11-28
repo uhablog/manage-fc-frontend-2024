@@ -65,7 +65,7 @@ export function PlayerRanking({ rows }: { rows: UserPlayerContribution[] }) {
   </Box>;
 }
 
-export function YearlyRecap({ years, refreshKey }: { years: number[]; refreshKey: number }) {
+export function YearlyRecap({ years, refreshKey, apiPath = "/api/user/recap" }: { years: number[]; refreshKey: number; apiPath?: string }) {
   const [year, setYear] = useState<number | "">(years[0] ?? "");
   const [data, setData] = useState<UserYearlyRecap | null>(null);
   const [error, setError] = useState("");
@@ -75,13 +75,13 @@ export function YearlyRecap({ years, refreshKey }: { years: number[]; refreshKey
     if (year === "") return;
     setLoading(true); setError("");
     try {
-      const response = await fetch(`/api/user/recap?year=${year}`, { cache: "no-store" });
+      const response = await fetch(`${apiPath}?year=${year}`, { cache: "no-store" });
       const body = await response.json();
       if (!response.ok || !body.success) throw new Error(body.message || "年間振り返りを取得できませんでした。");
       setData(body.data);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "年間振り返りを取得できませんでした。"); }
     finally { setLoading(false); }
-  }, [year]);
+  }, [year, apiPath]);
   useEffect(() => { void load(); }, [load, refreshKey, retry]);
   useEffect(() => { if (years.length && !years.includes(Number(year))) setYear(years[0]); }, [year, years]);
   return <Box component="section">

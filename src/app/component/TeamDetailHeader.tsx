@@ -20,6 +20,7 @@ import {
   Typography,
 } from "@mui/material";
 import NextLink from 'next/link';
+import { memberHref, useMemberLinks } from "@/libs/useMemberLinks";
 import { useState } from "react";
 
 type Props = {
@@ -48,6 +49,8 @@ const TeamDetailHeader = ({
 }: Props) => {
 
   const emblemUrl = teamData.emblem_url ?? undefined;
+  const memberIds = useMemberLinks();
+  const profileHref = memberHref(teamData.auth0_user_id, memberIds);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [teamName, setTeamName] = useState("");
   const [managerName, setManagerName] = useState("");
@@ -147,6 +150,7 @@ const TeamDetailHeader = ({
           </Box>
           </Stack>
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+            {profileHref && <Button component={NextLink} href={profileHref}>担当者プロフィール</Button>}
             <Button variant="outlined" onClick={openDialog}>編集</Button>
             <Button
               color="primary"

@@ -1,8 +1,8 @@
 'use client'
-import { AccountBalance, AdminPanelSettings, Home } from "@mui/icons-material";
+import { AccountBalance, AdminPanelSettings, Groups, Home } from "@mui/icons-material";
 import { BottomNavigation, BottomNavigationAction } from "@mui/material";
 import Link from "next/link";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { useAdminAccess } from "@/libs/useAdminAccess";
 
 const nav_items = [
@@ -18,11 +18,20 @@ const nav_items = [
     icon: <AccountBalance/>,
     href: '/user'
   },
+  {
+    value: '/members',
+    label: 'メンバー',
+    icon: <Groups/>,
+    href: '/members'
+  },
 ];
 
 const MobileBottomNav = () => {
 
-  const [value, setValue] = useState<string>('conventions');
+  const pathname = usePathname();
+  const value = pathname.startsWith('/members') ? '/members'
+    : pathname.startsWith('/user') ? '/user'
+    : pathname.startsWith('/admin') ? '/admin/players' : '/conventions';
   const isAdmin = useAdminAccess();
   const visibleItems = isAdmin
     ? [
@@ -34,15 +43,13 @@ const MobileBottomNav = () => {
   return (
     <BottomNavigation
       value={value}
-      onChange={(event, newValue) => {
-        setValue(newValue);
-      }}
       showLabels
       sx={{
         display: { xs: 'flex', md: 'none' }, // xsからsmまで表示、md以上で非表示
         width: '100%',
         position: 'fixed',
         bottom: 0,
+        zIndex: (theme) => theme.zIndex.appBar,
       }}
     >
       {visibleItems.map((item, index) => (
