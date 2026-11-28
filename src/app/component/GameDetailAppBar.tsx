@@ -7,6 +7,7 @@ import {
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { memberHref, useMemberLinks } from "@/libs/useMemberLinks";
 
 type Props = {
   convention_id: string;
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export default function ButtonAppBar({ convention_id, game_id, game }: Props) {
+  const memberIds = useMemberLinks();
   const router = useRouter();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -59,6 +61,10 @@ export default function ButtonAppBar({ convention_id, game_id, game }: Props) {
         </Toolbar>
       </AppBar>
     </Box>
+    {game && <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ px: 2, py: 1 }}>
+      {memberHref(game.home_team_auth0_user_id, memberIds) && <Button component={NextLink} size="small" href={memberHref(game.home_team_auth0_user_id, memberIds)!}>{game.home_team_name}の担当者</Button>}
+      {memberHref(game.away_team_auth0_user_id, memberIds) && <Button component={NextLink} size="small" href={memberHref(game.away_team_auth0_user_id, memberIds)!}>{game.away_team_name}の担当者</Button>}
+    </Stack>}
     <Dialog open={confirmOpen} onClose={closeConfirm} fullWidth maxWidth="xs">
       <DialogTitle>試合を削除しますか？</DialogTitle>
       <DialogContent>

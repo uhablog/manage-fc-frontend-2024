@@ -13,10 +13,18 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import { Squad } from "@/types/Squads";
 import { MatchResult, UserDashboardData, UserStats } from "@/types/UserDashboard";
+import { HeadToHead, Member } from "@/types/MemberProfile";
+import { memberHref, useMemberLinks } from "@/libs/useMemberLinks";
 import UserEmblem from "./UserEmblem";
 import { OwnershipHistory, PlayerContributions, PlayerRanking, RecentForm, YearlyRecap } from "./UserAnalysis";
 
-type Props = { user: UserProfile; initialData: UserDashboardData | null };
+type Props = {
+  user: UserProfile;
+  initialData: UserDashboardData | null;
+  memberId?: string;
+  initialMember?: Member | null;
+  initialHeadToHead?: HeadToHead | null;
+};
 type Position = "ALL" | "FW" | "MF" | "DF" | "GK" | "UNSET";
 const positions: { value: Position; label: string }[] = [
   { value: "ALL", label: "すべて" }, { value: "FW", label: "FW" }, { value: "MF", label: "MF" },
@@ -50,7 +58,10 @@ function StatsStrip({ stats }: { stats: UserStats }) {
   </Box>;
 }
 
-function Overview({ data, refreshKey }: { data: UserDashboardData; refreshKey: number }) {
+function Overview({ data, refreshKey, recapPath, memberIds, headToHead }: {
+  data: UserDashboardData; refreshKey: number; recapPath: string;
+  memberIds: Record<string, string>; headToHead?: HeadToHead | null;
+}) {
   const [opponentQuery, setOpponentQuery] = useState("");
   const [opponentSort, setOpponentSort] = useState<"games" | "rate">("games");
   const opponents = useMemo(() => data.opponents
@@ -71,6 +82,17 @@ function Overview({ data, refreshKey }: { data: UserDashboardData; refreshKey: n
     .map((item) => Number(String(item.held_day).slice(0, 4))))].sort((a, b) => b - a), [data.competitions]);
 
   return <Stack spacing={5} sx={{ mt: 4 }}>
+    {headToHead && <Box component="section">
+      <SectionTitle title="あなたとの対戦" detail="確定済み試合 · あなたから見た成績" />
+      {headToHead.games === 0 ? <Typography color="text.secondary">直接対決はまだありません。</Typography> : <>
+        <Typography>{headToHead.games}試合 · {headToHead.wins}勝 {headToHead.draws}分 {headToHead.losses}敗 · 得失点 {headToHead.goals_for}-{headToHead.goals_against}</Typography>
+        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
+          {headToHead.recent_results.map((game) => <Button key={game.game_id} size="small" component={NextLink} href={gameHref(game.convention_id, game.game_id)}>
+            {resultLabel(game.result)} {game.own_score}-{game.opponent_score}
+          </Button>)}
+        </Stack>
+      </>}
+    </Box>}
     <RecentForm data={data.recent_form} />
     <Box component="section">
       <SectionTitle title="直近の試合" detail="確定済みの直近5試合" />
@@ -93,7 +115,7 @@ function Overview({ data, refreshKey }: { data: UserDashboardData; refreshKey: n
       </Stack>
       {data.opponents.length === 0 ? <Typography color="text.secondary">対戦記録はまだありません。</Typography> : opponents.length === 0 ? <Typography color="text.secondary">該当する相手がいません。</Typography> : opponents.map((opponent) =>
         <Accordion key={opponent.user_id} disableGutters elevation={0} sx={{ borderTop: 1, borderColor: "divider", "&:before": { display: "none" } }}>
-          <AccordionSummary expandIcon={<ExpandMoreIcon />}><Box sx={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", width: "100%", gap: 1, pr: 1 }}><Typography fontWeight={600}>{opponent.name}</Typography><Typography variant="body2" color="text.secondary">{opponent.games}試合 · {opponent.wins}勝 {opponent.draws}分 {opponent.losses}敗 · 勝率 {winRate(opponent)}</Typography></Box></AccordionSummary>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}><Box sx={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", width: "100%", gap: 1, pr: 1 }}><Typography fontWeight={600}>{memberHref(opponent.user_id, memberIds) ? <Box component={NextLink} href={memberHref(opponent.user_id, memberIds)!} onClick={(event: React.MouseEvent) => event.stopPropagation()} sx={{ color: "inherit" }}>{opponent.name}</Box> : opponent.name}</Typography><Typography variant="body2" color="text.secondary">{opponent.games}試合 · {opponent.wins}勝 {opponent.draws}分 {opponent.losses}敗 · 勝率 {winRate(opponent)}</Typography></Box></AccordionSummary>
           <AccordionDetails><Stack spacing={1}>{opponent.recent_results.map((game) => <Stack key={game.game_id} direction="row" justifyContent="space-between" spacing={2}><Typography variant="body2" color="text.secondary">{dateText(game.held_day)}</Typography><Button component={NextLink} href={gameHref(game.convention_id, game.game_id)} size="small">{resultLabel(game.result)} {game.own_score} - {game.opponent_score}</Button></Stack>)}</Stack></AccordionDetails>
         </Accordion>)}
     </Box>
@@ -111,11 +133,13 @@ function Overview({ data, refreshKey }: { data: UserDashboardData; refreshKey: n
     </Box>
 
     <PlayerRanking rows={data.player_contributions} />
-    <YearlyRecap years={recapYears} refreshKey={refreshKey} />
+    <YearlyRecap years={recapYears} refreshKey={refreshKey} apiPath={recapPath} />
   </Stack>;
 }
 
-function Roster({ userId, active, contributions }: { userId: string; active: boolean; contributions: UserDashboardData["player_contributions"] }) {
+function Roster({ apiPath, active, contributions, showHistory }: {
+  apiPath: string; active: boolean; contributions: UserDashboardData["player_contributions"]; showHistory: boolean;
+}) {
   const [players, setPlayers] = useState<Squad[] | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -124,13 +148,14 @@ function Roster({ userId, active, contributions }: { userId: string; active: boo
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
-      const response = await fetch(`/api/user/squads?user_id=${encodeURIComponent(userId)}`, { cache: "no-store" });
+      const response = await fetch(apiPath, { cache: "no-store" });
       const result = await response.json();
-      if (!response.ok || !result.success || !Array.isArray(result.squads)) throw new Error(result.message || "保有選手の取得に失敗しました。");
-      setPlayers(result.squads);
+      const squads = result.data?.squads || result.squads;
+      if (!response.ok || !result.success || !Array.isArray(squads)) throw new Error(result.message || "保有選手の取得に失敗しました。");
+      setPlayers(squads);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "保有選手の取得に失敗しました。"); }
     finally { setLoading(false); }
-  }, [userId]);
+  }, [apiPath]);
   useEffect(() => { if (active && players === null && !loading && !error) void load(); }, [active, players, loading, error, load]);
   const filtered = (players || []).filter((player) =>
     player.player_name.toLocaleLowerCase().includes(query.toLocaleLowerCase()) &&
@@ -154,15 +179,24 @@ function Roster({ userId, active, contributions }: { userId: string; active: boo
         </Stack>)}
       </Box>)}
     <PlayerContributions rows={contributions} currentIds={currentIds} />
-    <OwnershipHistory active={active} />
+    {showHistory && <OwnershipHistory active={active} />}
   </Box>;
 }
 
-export default function DisplayUserInfo({ user, initialData }: Props) {
+export default function DisplayUserInfo({ user, initialData, memberId, initialMember, initialHeadToHead }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const memberIds = useMemberLinks();
+  const isSelf = !memberId;
+  const basePath = memberId ? `/members/${memberId}` : "/user";
+  const dashboardPath = memberId ? `/api/user/members/${memberId}/dashboard` : "/api/user/dashboard";
+  const recapPath = memberId ? `/api/user/members/${memberId}/recap` : "/api/user/recap";
+  const squadsPath = memberId ? `/api/user/members/${memberId}/squads`
+    : `/api/user/squads?user_id=${encodeURIComponent(user.sub || "")}`;
   const tab = searchParams.get("tab") === "squad" ? 1 : 0;
   const [data, setData] = useState(initialData);
+  const [member, setMember] = useState(initialMember || null);
+  const [headToHead, setHeadToHead] = useState(initialHeadToHead || null);
   const [error, setError] = useState(initialData ? "" : "概要の取得に失敗しました。");
   const [loading, setLoading] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -171,10 +205,16 @@ export default function DisplayUserInfo({ user, initialData }: Props) {
   const refresh = async () => {
     setLoading(true); setError("");
     try {
-      const response = await fetch("/api/user/dashboard", { cache: "no-store" });
+      const response = await fetch(dashboardPath, { cache: "no-store" });
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.message || "概要の取得に失敗しました。");
-      setData(result.data);
+      if (memberId) {
+        setData(result.data.dashboard);
+        setMember(result.data.member);
+        setHeadToHead(result.data.head_to_head);
+      } else {
+        setData(result.data);
+      }
       setRefreshKey((value) => value + 1);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "概要の取得に失敗しました。"); }
     finally { setLoading(false); }
@@ -182,15 +222,16 @@ export default function DisplayUserInfo({ user, initialData }: Props) {
   const onTabChange = (_: React.SyntheticEvent, value: number) => {
     const params = new URLSearchParams(searchParams.toString());
     if (value === 1) params.set("tab", "squad"); else params.delete("tab");
-    router.push(`/user${params.toString() ? `?${params}` : ""}`, { scroll: false });
+    router.push(`${basePath}${params.toString() ? `?${params}` : ""}`, { scroll: false });
   };
   return <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 }, pb: { xs: 12, md: 6 } }}>
     <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "flex-start", sm: "center" }} justifyContent="space-between" spacing={2} sx={{ mb: 3 }}>
       <Stack direction="row" alignItems="center" spacing={2}>
-        <Avatar src={user.picture || undefined} alt={user.name || "プロフィール"} sx={{ width: 64, height: 64 }} />
-        <Box><Typography variant="overline" color="text.secondary">マイページ</Typography><Typography variant="h4" component="h1" fontWeight={700}>{user.name || user.nickname || "ユーザー"}</Typography><Typography variant="body2" color="text.secondary">確定済み試合の戦績</Typography></Box>
+        <Avatar src={isSelf ? user.picture || undefined : member?.emblem_url || undefined} alt={isSelf ? user.name || "プロフィール" : member?.nickname || "メンバー"} sx={{ width: 64, height: 64 }} />
+        <Box><Typography variant="overline" color="text.secondary">{isSelf ? "マイページ" : "メンバープロフィール"}</Typography><Typography variant="h4" component="h1" fontWeight={700}>{isSelf ? user.name || user.nickname || "ユーザー" : member?.nickname || "メンバー"}</Typography><Typography variant="body2" color="text.secondary">確定済み試合の戦績</Typography></Box>
       </Stack>
-      <Stack direction="row" alignItems="center" spacing={1}><UserEmblem userId={user.sub || ""} compact /><Button href="/api/auth/logout" size="small" color="inherit">ログアウト</Button></Stack>
+      {isSelf ? <Stack direction="row" alignItems="center" spacing={1}><UserEmblem userId={user.sub || ""} compact /><Button href="/api/auth/logout" size="small" color="inherit">ログアウト</Button></Stack>
+        : <Button component={NextLink} href="/members">メンバー一覧へ</Button>}
     </Stack>
     {data && <StatsStrip stats={data.summary} />}
     <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mt: 3, borderBottom: 1, borderColor: "divider" }}>
@@ -200,8 +241,8 @@ export default function DisplayUserInfo({ user, initialData }: Props) {
     <Box hidden={tab !== 0}>
       {loading && !data && <Box sx={{ py: 5, textAlign: "center" }}><CircularProgress /></Box>}
       {error && <Alert severity="error" sx={{ mt: 3 }} action={<Button onClick={refresh}>再試行</Button>}>{error}</Alert>}
-      {data && <Overview data={data} refreshKey={refreshKey} />}
+      {data && <Overview data={data} refreshKey={refreshKey} recapPath={recapPath} memberIds={memberIds} headToHead={isSelf ? null : headToHead} />}
     </Box>
-    <Box hidden={tab !== 1}>{openedRoster && user.sub && data && <Roster userId={user.sub} active={tab === 1} contributions={data.player_contributions} />}</Box>
+    <Box hidden={tab !== 1}>{openedRoster && data && <Roster apiPath={squadsPath} active={tab === 1} contributions={data.player_contributions} showHistory={isSelf} />}</Box>
   </Container>;
 }
