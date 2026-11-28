@@ -14,6 +14,7 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import { Squad } from "@/types/Squads";
 import { MatchResult, UserDashboardData, UserStats } from "@/types/UserDashboard";
 import UserEmblem from "./UserEmblem";
+import { OwnershipHistory, PlayerContributions, PlayerRanking, RecentForm, YearlyRecap } from "./UserAnalysis";
 
 type Props = { user: UserProfile; initialData: UserDashboardData | null };
 type Position = "ALL" | "FW" | "MF" | "DF" | "GK" | "UNSET";
@@ -49,10 +50,9 @@ function StatsStrip({ stats }: { stats: UserStats }) {
   </Box>;
 }
 
-function Overview({ data }: { data: UserDashboardData }) {
+function Overview({ data, refreshKey }: { data: UserDashboardData; refreshKey: number }) {
   const [opponentQuery, setOpponentQuery] = useState("");
   const [opponentSort, setOpponentSort] = useState<"games" | "rate">("games");
-  const [allScorers, setAllScorers] = useState(false);
   const opponents = useMemo(() => data.opponents
     .filter((opponent) => opponent.name.toLocaleLowerCase().includes(opponentQuery.toLocaleLowerCase()))
     .sort((a, b) => opponentSort === "games"
@@ -66,8 +66,12 @@ function Overview({ data }: { data: UserDashboardData }) {
     }
     return [...groups.entries()].sort((a, b) => b[0].localeCompare(a[0]));
   }, [data.competitions]);
+  const recapYears = useMemo(() => [...new Set(data.competitions
+    .filter((item) => item.held_day)
+    .map((item) => Number(String(item.held_day).slice(0, 4))))].sort((a, b) => b - a), [data.competitions]);
 
   return <Stack spacing={5} sx={{ mt: 4 }}>
+    <RecentForm data={data.recent_form} />
     <Box component="section">
       <SectionTitle title="直近の試合" detail="確定済みの直近5試合" />
       {data.recent_games.length === 0 ? <Typography color="text.secondary">確定済みの試合はまだありません。</Typography> :
@@ -95,28 +99,23 @@ function Overview({ data }: { data: UserDashboardData }) {
     </Box>
 
     <Box component="section">
-      <SectionTitle title="大会別戦績" detail={`${data.competitions.length}大会`} />
+      <SectionTitle title="大会別戦績" detail={`${data.competitions.length}大会 · 集計時点の順位`} />
       {years.length === 0 ? <Typography color="text.secondary">参加大会はまだありません。</Typography> : years.map(([year, competitions]) =>
         <Accordion key={year} defaultExpanded={year === years[0][0]} disableGutters elevation={0} sx={{ borderTop: 1, borderColor: "divider", "&:before": { display: "none" } }}>
           <AccordionSummary expandIcon={<ExpandMoreIcon />}><Typography fontWeight={700}>{year}年 · {competitions.length}大会</Typography></AccordionSummary>
           <AccordionDetails><Stack divider={<Divider flexItem />}>{competitions.map((item) => <Box key={item.convention_id} sx={{ py: 1.5, display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 1 }}>
-            <Box><Button component={NextLink} href={`/conventions/${item.convention_id}`} sx={{ p: 0, fontWeight: 700 }}>{item.convention_name}</Button><Typography variant="body2" color="text.secondary">{item.teams.map((team, index) => <span key={team.id}>{index > 0 ? " · " : ""}<Box component={NextLink} href={`/conventions/${item.convention_id}/team/${team.id}`} sx={{ color: "inherit" }}>{team.name}</Box></span>)}</Typography></Box>
+            <Box><Button component={NextLink} href={`/conventions/${item.convention_id}`} sx={{ p: 0, fontWeight: 700 }}>{item.convention_name}</Button><Typography variant="body2" color="text.secondary">{item.teams.map((team, index) => <span key={team.id}>{index > 0 ? " · " : ""}<Box component={NextLink} href={`/conventions/${item.convention_id}/team/${team.id}`} sx={{ color: "inherit" }}>{team.name}</Box> {team.rank ? `${team.rank}位` : "—"}</span>)}</Typography></Box>
             <Typography variant="body2">{item.games}試合 · {item.wins}勝 {item.draws}分 {item.losses}敗 · 勝率 {winRate(item)} · 得失点差 {item.goals_for - item.goals_against}</Typography>
           </Box>)}</Stack></AccordionDetails>
         </Accordion>)}
     </Box>
 
-    <Box component="section">
-      <SectionTitle title="得点者ランキング" detail="確定済み試合" />
-      {data.top_scorers.length === 0 ? <Typography color="text.secondary">得点記録はまだありません。</Typography> : <>
-        <Stack divider={<Divider flexItem />}>{data.top_scorers.slice(0, allScorers ? undefined : 5).map((scorer, index) => <Stack key={`${scorer.footballapi_player_id}-${index}`} direction="row" alignItems="center" spacing={2} sx={{ py: 1 }}><Typography color="text.secondary" sx={{ width: 24 }}>{index + 1}</Typography><Typography sx={{ flex: 1 }}>{scorer.footballapi_player_id ? <Box component={NextLink} href={`/player/${scorer.footballapi_player_id}`} sx={{ color: "inherit" }}>{scorer.player_name}</Box> : scorer.player_name}</Typography><Typography fontWeight={700}>{scorer.goals}得点</Typography></Stack>)}</Stack>
-        {data.top_scorers.length > 5 && <Button onClick={() => setAllScorers((value) => !value)}>{allScorers ? "5人に戻す" : `全${data.top_scorers.length}人を表示`}</Button>}
-      </>}
-    </Box>
+    <PlayerRanking rows={data.player_contributions} />
+    <YearlyRecap years={recapYears} refreshKey={refreshKey} />
   </Stack>;
 }
 
-function Roster({ userId, active }: { userId: string; active: boolean }) {
+function Roster({ userId, active, contributions }: { userId: string; active: boolean; contributions: UserDashboardData["player_contributions"] }) {
   const [players, setPlayers] = useState<Squad[] | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -136,6 +135,7 @@ function Roster({ userId, active }: { userId: string; active: boolean }) {
   const filtered = (players || []).filter((player) =>
     player.player_name.toLocaleLowerCase().includes(query.toLocaleLowerCase()) &&
     (position === "ALL" || (position === "UNSET" ? !player.position : player.position === position)));
+  const currentIds = new Set((players || []).map((player) => Number(player.footballapi_player_id)));
   return <Box sx={{ mt: 4 }}>
     <SectionTitle title="現在の保有選手" detail={players ? `${filtered.length} / ${players.length}人` : undefined} />
     <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ mb: 2 }}>
@@ -153,6 +153,8 @@ function Roster({ userId, active }: { userId: string; active: boolean }) {
           <Typography variant="body2" color="text.secondary">{player.position || "未設定"}</Typography>
         </Stack>)}
       </Box>)}
+    <PlayerContributions rows={contributions} currentIds={currentIds} />
+    <OwnershipHistory active={active} />
   </Box>;
 }
 
@@ -163,6 +165,7 @@ export default function DisplayUserInfo({ user, initialData }: Props) {
   const [data, setData] = useState(initialData);
   const [error, setError] = useState(initialData ? "" : "概要の取得に失敗しました。");
   const [loading, setLoading] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [openedRoster, setOpenedRoster] = useState(tab === 1);
   useEffect(() => { if (tab === 1) setOpenedRoster(true); }, [tab]);
   const refresh = async () => {
@@ -172,6 +175,7 @@ export default function DisplayUserInfo({ user, initialData }: Props) {
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.message || "概要の取得に失敗しました。");
       setData(result.data);
+      setRefreshKey((value) => value + 1);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "概要の取得に失敗しました。"); }
     finally { setLoading(false); }
   };
@@ -196,8 +200,8 @@ export default function DisplayUserInfo({ user, initialData }: Props) {
     <Box hidden={tab !== 0}>
       {loading && !data && <Box sx={{ py: 5, textAlign: "center" }}><CircularProgress /></Box>}
       {error && <Alert severity="error" sx={{ mt: 3 }} action={<Button onClick={refresh}>再試行</Button>}>{error}</Alert>}
-      {data && <Overview data={data} />}
+      {data && <Overview data={data} refreshKey={refreshKey} />}
     </Box>
-    <Box hidden={tab !== 1}>{openedRoster && user.sub && <Roster userId={user.sub} active={tab === 1} />}</Box>
+    <Box hidden={tab !== 1}>{openedRoster && user.sub && data && <Roster userId={user.sub} active={tab === 1} contributions={data.player_contributions} />}</Box>
   </Container>;
 }
