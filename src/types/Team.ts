@@ -9,6 +9,8 @@ export type Team = {
   lose: number
   totalScore: number
   concededPoints: number
+  rank: number | null
+  points: number
   created_date: string
   created_user: string
   updated_date: string
