@@ -122,6 +122,7 @@ const GameScore = ({
         onClose={onClose}
         team_id={selectedTeamId}
         player_id={selectedPlayer}
+        returnPath={`/conventions/${convention_id}/games/detail/${game.game_id}`}
       />
     </>
   )

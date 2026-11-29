@@ -290,7 +290,7 @@ const GameDetail = ({ id, game_id }: Props) => {
 
   return (
     <>
-      <ButtonAppBar convention_id={id} game_id={game_id} />
+      <ButtonAppBar convention_id={id} game_id={game_id} game={game} />
       <Box sx={{ px: { xs: 2, md: 4 }, py: 3 }}>
         <Stack spacing={3}>
           <GameScore
@@ -320,6 +320,7 @@ const GameDetail = ({ id, game_id }: Props) => {
                       cardEvents={cardEvents}
                       penaltyStopEvents={penaltyStopEvents}
                       game={game}
+                      conventionId={id}
                     />
                   </Stack>
                 </TabPanel>
@@ -370,6 +371,7 @@ const GameDetail = ({ id, game_id }: Props) => {
                   cardEvents={cardEvents}
                   penaltyStopEvents={penaltyStopEvents}
                   game={game}
+                  conventionId={id}
                 />
               </TabPanel>
               <TabPanel value={tab} index={1}>

@@ -1,39 +1,26 @@
-import { Session, getAccessToken, getSession, withPageAuthRequired } from "@auth0/nextjs-auth0";
+import { getAccessToken, withPageAuthRequired } from "@auth0/nextjs-auth0";
 import DisplayConventions from "@/app/component/DisplayConventions";
+import { ConventionDashboardData } from "@/types/ConventionDashboard";
 
-export default withPageAuthRequired(async function Home() {
+export const dynamic = "force-dynamic";
 
-  const accessToken = (await getAccessToken()).accessToken;
-  const session: Session | null | undefined = await getSession();
-  const user = session?.user;
-
-  // 大会一覧の取得
-  const fetch_convention_list = async () => {
-
-    try {
-      const res = await fetch(`${process.env.API_ENDPOINT}/api/convention?user_id=${user?.sub}`, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${accessToken}`
-        }
-      });
-
-      if (res.ok) {
-        const json = await res.json();
-        return json
-      } else {
-        console.log(res.status);
-      }
-    } catch (error) {
-      console.error(error);
-    }
+export default withPageAuthRequired(async function ConventionsPage() {
+  let data: ConventionDashboardData | null = null;
+  try {
+    const accessToken = (await getAccessToken()).accessToken;
+    const response = await fetch(`${process.env.API_ENDPOINT}/api/convention/dashboard`, {
+      cache: "no-store",
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!response.ok) throw new Error("大会情報の取得に失敗しました。");
+    const result = await response.json();
+    if (!result.success) throw new Error(result.message || "大会情報の取得に失敗しました。");
+    data = result.data;
+  } catch {
+    // Keep the page available so the client can retry without a full reload.
   }
 
-  const conventions = await fetch_convention_list();
-
   return (
-    <>
-      <DisplayConventions conventions={conventions?.data} />
-    </>
+    <DisplayConventions initialData={data} />
   );
-}, {returnTo: '/conventions'});
+}, { returnTo: "/conventions" });

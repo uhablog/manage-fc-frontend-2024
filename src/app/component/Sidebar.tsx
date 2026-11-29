@@ -1,6 +1,6 @@
 'use client';
 import { Box, Drawer, List, ListItem, ListItemIcon, Link as MuiLink, Typography, useTheme } from "@mui/material";
-import { AccountBox, AdminPanelSettings, Home } from "@mui/icons-material";
+import { AccountBox, AdminPanelSettings, Groups, Home } from "@mui/icons-material";
 import NextLink from "next/link";
 import { useAdminAccess } from "@/libs/useAdminAccess";
 
@@ -9,6 +9,11 @@ const list_items = [
     title: '大会一覧',
     icon: <Home/>,
     href: '/conventions'
+  },
+  {
+    title: 'メンバー',
+    icon: <Groups/>,
+    href: '/members'
   },
 ];
 
