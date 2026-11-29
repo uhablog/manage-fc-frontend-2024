@@ -320,6 +320,7 @@ const GameDetail = ({ id, game_id }: Props) => {
                       cardEvents={cardEvents}
                       penaltyStopEvents={penaltyStopEvents}
                       game={game}
+                      conventionId={id}
                     />
                   </Stack>
                 </TabPanel>
@@ -370,6 +371,7 @@ const GameDetail = ({ id, game_id }: Props) => {
                   cardEvents={cardEvents}
                   penaltyStopEvents={penaltyStopEvents}
                   game={game}
+                  conventionId={id}
                 />
               </TabPanel>
               <TabPanel value={tab} index={1}>

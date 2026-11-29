@@ -10,13 +10,15 @@ type Props = {
   cardEvents: CardTimelineEvent[];
   penaltyStopEvents: PenaltyStopTimelineEvent[];
   game: Game
+  conventionId: string
 };
 
 export const Facts = ({
   goalEvents,
   cardEvents,
   penaltyStopEvents,
-  game
+  game,
+  conventionId
 }: Props) => {
   return (
     <>
@@ -26,6 +28,8 @@ export const Facts = ({
         penaltyStopEvents={penaltyStopEvents}
         homeTeamName={game.home_team_name}
         awayTeamName={game.away_team_name}
+        conventionId={conventionId}
+        gameId={game.game_id}
       />
       <TeamForm
         game={game}

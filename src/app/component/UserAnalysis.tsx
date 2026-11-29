@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import NextLink from "next/link";
+import { usePathname } from "next/navigation";
+import { playerCareerHref } from "@/libs/playerCareerLinks";
 import { Alert, Box, Button, Chip, CircularProgress, Divider, FormControl, InputLabel, MenuItem, Select, Stack, TextField, Typography } from "@mui/material";
 import { UserDashboardData, UserOwnershipEntry, UserPlayerContribution, UserYearlyRecap } from "@/types/UserDashboard";
 
@@ -45,6 +47,7 @@ export function RecentForm({ data }: { data: UserDashboardData["recent_form"] })
 }
 
 export function PlayerRanking({ rows }: { rows: UserPlayerContribution[] }) {
+  const pathname = usePathname();
   const [metric, setMetric] = useState<Metric>("goals");
   const [expanded, setExpanded] = useState(false);
   const ranked = useMemo(() => aggregate(rows).filter((player) => metric === "average_rating" ? player.rating_count > 0 : valueOf(player, metric) > 0)
@@ -57,7 +60,7 @@ export function PlayerRanking({ rows }: { rows: UserPlayerContribution[] }) {
     {ranked.length === 0 ? <Typography color="text.secondary">この指標の記録はまだありません。</Typography> : <>
       <Stack divider={<Divider flexItem />}>{ranked.slice(0, expanded ? undefined : 5).map((player, index) => <Stack key={player.footballapi_player_id} direction="row" spacing={2} alignItems="center" sx={{ py: 1 }}>
         <Typography color="text.secondary" sx={{ width: 28 }}>{index + 1}</Typography>
-        <Typography component={NextLink} href={`/player/${player.footballapi_player_id}`} sx={{ color: "inherit", flex: 1 }}>{player.player_name}</Typography>
+        <Typography component={NextLink} href={playerCareerHref(player.footballapi_player_id, pathname)} sx={{ color: "inherit", flex: 1 }}>{player.player_name}</Typography>
         <Typography fontWeight={700}>{metric === "average_rating" ? `${valueOf(player, metric).toFixed(2)} (${player.rating_count}試合)` : valueOf(player, metric)}</Typography>
       </Stack>)}</Stack>
       {ranked.length > 5 && <Button onClick={() => setExpanded(!expanded)}>{expanded ? "5人に戻す" : `全${ranked.length}人を表示`}</Button>}
@@ -108,6 +111,7 @@ export function YearlyRecap({ years, refreshKey, apiPath = "/api/user/recap" }: 
 }
 
 export function PlayerContributions({ rows, currentIds }: { rows: UserPlayerContribution[]; currentIds: Set<number> }) {
+  const pathname = usePathname();
   const [query, setQuery] = useState("");
   const [year, setYear] = useState<number | "all">("all");
   const years = useMemo(() => [...new Set(rows.map((row) => row.year))].sort((a, b) => b - a), [rows]);
@@ -125,13 +129,14 @@ export function PlayerContributions({ rows, currentIds }: { rows: UserPlayerCont
     </Stack>
     {rows.length === 0 ? <Typography color="text.secondary">選手の記録はまだありません。</Typography> : filtered.length === 0 ? <Typography color="text.secondary">条件に合う記録はありません。</Typography> :
       <Stack divider={<Divider flexItem />}>{filtered.map((player) => <Box key={player.footballapi_player_id} sx={{ py: 1.5, display: "flex", flexWrap: "wrap", gap: 1, justifyContent: "space-between" }}>
-        <Stack direction="row" spacing={1} alignItems="center"><Typography component={NextLink} href={`/player/${player.footballapi_player_id}`} sx={{ color: "inherit", fontWeight: 600 }}>{player.player_name}</Typography>{currentIds.has(player.footballapi_player_id) && <Chip size="small" label="現保有" />}</Stack>
+        <Stack direction="row" spacing={1} alignItems="center"><Typography component={NextLink} href={playerCareerHref(player.footballapi_player_id, `${pathname}?tab=squad`)} sx={{ color: "inherit", fontWeight: 600 }}>{player.player_name}</Typography>{currentIds.has(player.footballapi_player_id) && <Chip size="small" label="現保有" />}</Stack>
         <Typography variant="body2">得点 {player.goals} · アシスト {player.assists} · G+A {player.ga} · MOM {player.mom} · PKストップ {player.penalty_stops} · 評価 {player.rating_count ? `${(player.rating_sum / player.rating_count).toFixed(2)} (${player.rating_count}試合)` : "—"}</Typography>
       </Box>)}</Stack>}
   </Box>;
 }
 
 export function OwnershipHistory({ active }: { active: boolean }) {
+  const pathname = usePathname();
   const [entries, setEntries] = useState<UserOwnershipEntry[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -162,7 +167,7 @@ export function OwnershipHistory({ active }: { active: boolean }) {
     {error && <Alert severity="error" action={<Button onClick={() => void load(cursor || undefined)}>再試行</Button>}>{error}</Alert>}
     {loaded && entries.length === 0 && <Typography color="text.secondary">履歴機能の開始後に変更はありません。</Typography>}
     <Stack divider={<Divider flexItem />}>{entries.map((entry) => <Box key={entry.id} sx={{ py: 1.25 }}>
-      <Typography component={NextLink} href={`/player/${entry.footballapi_player_id}`} sx={{ color: "inherit", fontWeight: 600 }}>{entry.player_name}</Typography>
+      <Typography component={NextLink} href={playerCareerHref(entry.footballapi_player_id, `${pathname}?tab=squad`)} sx={{ color: "inherit", fontWeight: 600 }}>{entry.player_name}</Typography>
       <Typography variant="body2">{actionLabel(entry)}</Typography>
       <Typography variant="caption" color="text.secondary">{new Date(entry.changed_date).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" })} · 操作: {entry.changed_by_name || "—"}</Typography>
     </Box>)}</Stack>
