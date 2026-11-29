@@ -15,6 +15,7 @@ import { Squad } from "@/types/Squads";
 import { MatchResult, UserDashboardData, UserStats } from "@/types/UserDashboard";
 import { HeadToHead, Member } from "@/types/MemberProfile";
 import { memberHref, useMemberLinks } from "@/libs/useMemberLinks";
+import { playerCareerHref } from "@/libs/playerCareerLinks";
 import UserEmblem from "./UserEmblem";
 import { OwnershipHistory, PlayerContributions, PlayerRanking, RecentForm, YearlyRecap } from "./UserAnalysis";
 
@@ -137,8 +138,8 @@ function Overview({ data, refreshKey, recapPath, memberIds, headToHead }: {
   </Stack>;
 }
 
-function Roster({ apiPath, active, contributions, showHistory }: {
-  apiPath: string; active: boolean; contributions: UserDashboardData["player_contributions"]; showHistory: boolean;
+function Roster({ apiPath, active, contributions, showHistory, returnPath }: {
+  apiPath: string; active: boolean; contributions: UserDashboardData["player_contributions"]; showHistory: boolean; returnPath: string;
 }) {
   const [players, setPlayers] = useState<Squad[] | null>(null);
   const [error, setError] = useState("");
@@ -172,7 +173,7 @@ function Roster({ apiPath, active, contributions, showHistory }: {
     {error && <Alert severity="error" action={<Button onClick={load}>再試行</Button>}>{error}</Alert>}
     {!loading && !error && players && (players.length === 0 ? <Typography color="text.secondary">現在保有している選手はいません。</Typography> : filtered.length === 0 ? <Typography color="text.secondary">条件に合う選手がいません。</Typography> :
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, columnGap: 4 }}>
-        {filtered.map((player) => <Stack key={player.id} component={NextLink} href={`/player/${player.footballapi_player_id}`} direction="row" alignItems="center" spacing={2} sx={{ py: 1.5, borderBottom: 1, borderColor: "divider", textDecoration: "none", color: "inherit", "&:hover": { bgcolor: "action.hover" } }}>
+        {filtered.map((player) => <Stack key={player.id} component={NextLink} href={playerCareerHref(player.footballapi_player_id, `${returnPath}?tab=squad`)} direction="row" alignItems="center" spacing={2} sx={{ py: 1.5, borderBottom: 1, borderColor: "divider", textDecoration: "none", color: "inherit", "&:hover": { bgcolor: "action.hover" } }}>
           <Avatar src={`https://media.api-sports.io/football/players/${player.footballapi_player_id}.png`} alt={player.player_name} />
           <Typography sx={{ flex: 1 }} fontWeight={600}>{player.player_name}</Typography>
           <Typography variant="body2" color="text.secondary">{player.position || "未設定"}</Typography>
@@ -243,6 +244,6 @@ export default function DisplayUserInfo({ user, initialData, memberId, initialMe
       {error && <Alert severity="error" sx={{ mt: 3 }} action={<Button onClick={refresh}>再試行</Button>}>{error}</Alert>}
       {data && <Overview data={data} refreshKey={refreshKey} recapPath={recapPath} memberIds={memberIds} headToHead={isSelf ? null : headToHead} />}
     </Box>
-    <Box hidden={tab !== 1}>{openedRoster && data && <Roster apiPath={squadsPath} active={tab === 1} contributions={data.player_contributions} showHistory={isSelf} />}</Box>
+    <Box hidden={tab !== 1}>{openedRoster && data && <Roster apiPath={squadsPath} active={tab === 1} contributions={data.player_contributions} showHistory={isSelf} returnPath={basePath} />}</Box>
   </Container>;
 }

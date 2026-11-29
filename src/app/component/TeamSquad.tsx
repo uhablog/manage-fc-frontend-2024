@@ -5,9 +5,10 @@ import { PlayerStatsDialog } from "./PlayerStatsDialog";
 
 type Props = {
   team_id: string
+  convention_id: string
 }
 
-const TeamSquad = ({team_id}: Props) => {
+const TeamSquad = ({team_id, convention_id}: Props) => {
 
   const [ squads, setSquads ] = useState<Squad[]>([]);
   const [ open, setOpen ] = useState<boolean>(false);
@@ -92,6 +93,7 @@ const TeamSquad = ({team_id}: Props) => {
           onClose={onClose}
           team_id={team_id}
           player_id={selectedPlayer}
+          returnPath={`/conventions/${convention_id}/team/${team_id}`}
         />
     </>
   )

@@ -95,7 +95,7 @@ const DisplayTeamDetail = ({
               />
             </CustomTabPanel>
             <CustomTabPanel value={value} index={1}>
-              <TeamSquad team_id={team_id} />
+              <TeamSquad team_id={team_id} convention_id={convention_id} />
             </CustomTabPanel>
           </Grid2>
         </Grid2>

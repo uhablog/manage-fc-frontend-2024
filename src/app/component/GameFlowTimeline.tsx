@@ -8,6 +8,8 @@ import { CardTimelineEvent } from "@/types/CardTimelineEvent";
 import { PenaltyStopTimelineEvent } from "@/types/PenaltyStopTimelineEvent";
 import { TimelineEmpty } from "./TimeLineEmpty";
 import type { ReactNode } from "react";
+import NextLink from "next/link";
+import { playerCareerHref } from "@/libs/playerCareerLinks";
 
 type Props = {
   goalEvents: GoalTimelineEvent[];
@@ -15,6 +17,8 @@ type Props = {
   penaltyStopEvents: PenaltyStopTimelineEvent[];
   homeTeamName: string;
   awayTeamName: string;
+  conventionId: string;
+  gameId: string;
 };
 
 type FlowEvent = {
@@ -24,6 +28,9 @@ type FlowEvent = {
   title: string;
   description?: string;
   cardType?: "YELLOW" | "RED";
+  playerId?: string;
+  assistId?: string;
+  assistName?: string;
 };
 
 const GameFlowTimeline = ({
@@ -31,7 +38,9 @@ const GameFlowTimeline = ({
   cardEvents,
   penaltyStopEvents,
   homeTeamName,
-  awayTeamName
+  awayTeamName,
+  conventionId,
+  gameId
 }: Props) => {
   const combinedEvents = buildFlowEvents(
     goalEvents,
@@ -65,7 +74,7 @@ const GameFlowTimeline = ({
       );
     }
 
-    rendered.push(<EventCard key={`event-${index}`} event={event} />);
+    rendered.push(<EventCard key={`event-${index}`} event={event} returnPath={`/conventions/${conventionId}/games/detail/${gameId}`} />);
   });
 
   if (halfTimeIndex === -1) {
@@ -88,7 +97,7 @@ const GameFlowTimeline = ({
   );
 };
 
-const EventCard = ({ event }: { event: FlowEvent }) => {
+const EventCard = ({ event, returnPath }: { event: FlowEvent; returnPath: string }) => {
   const isHome = event.side === "HOME";
   const icon =
     event.type === "GOAL" ? (
@@ -104,12 +113,18 @@ const EventCard = ({ event }: { event: FlowEvent }) => {
 
   const content = (
     <Stack spacing={0.5} sx={{ textAlign: isHome ? "left" : "right" }}>
-      <Typography variant="subtitle1">{event.title}</Typography>
+      <Typography variant="subtitle1" component={event.playerId ? NextLink : "span"}
+        href={event.playerId ? playerCareerHref(event.playerId, returnPath) : undefined}
+        sx={{ color: "inherit", textDecorationColor: "#9aabbc", fontWeight: 600 }}>{event.title}</Typography>
       {event.description && (
         <Typography variant="body2" color={grey[600]}>
           {event.description}
         </Typography>
       )}
+      {event.assistId && <Typography variant="body2" color={grey[600]}>
+        アシスト: <Box component={NextLink} href={playerCareerHref(event.assistId, returnPath)}
+          sx={{ color: "inherit", textDecorationColor: "#9aabbc" }}>{event.assistName}</Box>
+      </Typography>}
     </Stack>
   );
 
@@ -155,19 +170,15 @@ const buildFlowEvents = (
   _awayTeamName: string,
 ): FlowEvent[] => {
   const goalItems: FlowEvent[] = goals.map((goal) => {
-    const descriptionParts: string[] = [];
-    if (goal.penalty) {
-      descriptionParts.push("Penalty");
-    }
-    if (goal.assist) {
-      descriptionParts.push(`Assist: ${goal.assist.label}`);
-    }
     return {
       minute: normalizeMinute(goal.minute),
       side: goal.side,
       type: "GOAL",
       title: `${goal.scorer.label}${goal.scorer.isOwnGoal ? " (OG)" : ""}`,
-      description: descriptionParts.length > 0 ? descriptionParts.join(" / ") : undefined,
+      description: goal.penalty ? "PK" : undefined,
+      playerId: goal.scorer.value,
+      assistId: goal.assist?.value,
+      assistName: goal.assist?.label,
     };
   });
 
