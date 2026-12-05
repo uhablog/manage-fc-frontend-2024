@@ -39,8 +39,8 @@ export default function DisplayMembers({ initialMembers, viewerId }: { initialMe
       {filtered.map((member) => <Box key={member.id} component={NextLink}
         href={member.auth0_user_id === viewerId ? "/user" : `/members/${member.id}`}
         sx={{ py: 2, display: "flex", alignItems: "center", flexWrap: "wrap", gap: 2, color: "inherit", textDecoration: "none", "&:hover": { bgcolor: "action.hover" } }}>
-        <Avatar src={member.emblem_url || undefined} alt={member.nickname} sx={{ width: 48, height: 48 }}>{member.nickname.charAt(0)}</Avatar>
-        <Box sx={{ flex: 1, minWidth: 150 }}><Typography fontWeight={700}>{member.nickname}{member.auth0_user_id === viewerId ? "（自分）" : ""}</Typography>
+        <Avatar src={member.emblem_url || undefined} alt={member.nickname} sx={{ width: 48, height: 48 }}>{Array.from(member.nickname)[0]}</Avatar>
+        <Box sx={{ flex: 1, minWidth: 150, overflowWrap: 'anywhere' }}><Typography fontWeight={700}>{member.nickname}{member.auth0_user_id === viewerId ? "（自分）" : ""}</Typography>
           <Typography variant="body2" color="text.secondary">担当 {member.team_count}チーム</Typography></Box>
         <Typography variant="body2">{member.summary.games}試合 · {member.summary.wins}勝 {member.summary.draws}分 {member.summary.losses}敗</Typography>
       </Box>)}

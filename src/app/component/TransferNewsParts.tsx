@@ -6,7 +6,7 @@ import {TransferEntry,TransferParty} from '@/types/TransferNews';
 import {transferDate,transferHeadline,transferLabels,transferPhoto} from '@/libs/transferNews';
 export function TransferOwner({party,links=false}:{party:TransferParty|null;links?:boolean}) {
   const content=<Stack direction="row" spacing={1} alignItems="center" sx={{minWidth:0}}>
-    <Avatar src={party?.emblem_url || undefined} sx={{width:30,height:30,fontSize:13}}>{party?.name.charAt(0) || '—'}</Avatar>
+    <Avatar src={party?.emblem_url || undefined} sx={{width:30,height:30,fontSize:13}}>{Array.from(party?.name || '—')[0]}</Avatar>
     <Typography variant="body2" sx={{overflowWrap:'anywhere'}}>{party?.name || 'フリー'}{party?.is_former?'（退会済み）':''}</Typography>
   </Stack>;
   return links&&party?.member_id&&!party.is_former ? <Link component={NextLink} href={party.is_self?'/user':`/members/${party.member_id}`} color="inherit" underline="hover">{content}</Link>:content;

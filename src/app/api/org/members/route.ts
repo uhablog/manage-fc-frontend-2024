@@ -8,6 +8,7 @@ export async function GET(
 
   const res = await fetch(`${process.env.API_ENDPOINT}/api/org/members`, {
     method: 'GET',
+    cache: 'no-store',
     headers: {
       'Authorization': `Bearer ${accessTokenResult.accessToken}`
     }
@@ -15,11 +16,11 @@ export async function GET(
 
   if (res.ok) {
     const json = await res.json();
-    return Response.json(json)
+    return Response.json(json, { headers: { 'Cache-Control': 'no-store' } });
   } else {
     return Response.json({
       success: false
-    });
+    }, { headers: { 'Cache-Control': 'no-store' } });
   }
 
 };

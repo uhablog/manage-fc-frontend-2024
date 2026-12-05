@@ -82,7 +82,7 @@ export default function TransferFeedView({initialData,initialQuery,initialError}
         </Select></FormControl>
       <FormControl size="small" sx={{minWidth:190,maxWidth:'100%'}}><InputLabel id="transfer-member-label" shrink>関係メンバー</InputLabel>
         <Select labelId="transfer-member-label" label="関係メンバー" notched displayEmpty value={memberId} onChange={event=>change({member_user_id:event.target.value})}>
-          <MenuItem value="">すべて</MenuItem>{memberOptions.map(member=><MenuItem key={member.filter_id} value={member.filter_id}>{member.name}{member.is_former?'（退会済み）':''}</MenuItem>)}
+          <MenuItem value="">すべて</MenuItem>{memberOptions.map(member=><MenuItem key={member.filter_id} value={member.filter_id} sx={{whiteSpace:'normal',overflowWrap:'anywhere'}}>{member.name}{member.is_former?'（退会済み）':''}</MenuItem>)}
         </Select></FormControl>
       {filtered&&<Button onClick={()=>change({q:'',type:'',member_user_id:''})}>条件をクリア</Button>}
     </Box>

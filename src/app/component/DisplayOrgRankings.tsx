@@ -25,10 +25,10 @@ function valueText(row: MemberRankingRow | PlayerRankingRow, metric: RankingMetr
 }
 
 function MemberName({ row, viewerId }: { row: MemberRankingRow; viewerId: string }) {
-  return <Stack direction="row" alignItems="center" spacing={1.5}>
-    <Avatar src={row.emblem_url || undefined} alt="" sx={{ width: 36, height: 36 }}>{row.nickname.charAt(0)}</Avatar>
+  return <Stack direction="row" alignItems="center" spacing={1.5} sx={{ minWidth: 0 }}>
+    <Avatar src={row.emblem_url || undefined} alt="" sx={{ width: 36, height: 36, flexShrink: 0 }}>{Array.from(row.nickname)[0]}</Avatar>
     <Link component={NextLink} href={row.user_id === viewerId ? '/user' : `/members/${row.member_id}`}
-      underline="hover" color="inherit" fontWeight={600}>
+      underline="hover" color="inherit" fontWeight={600} sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
       {row.nickname}{row.user_id === viewerId ? '（自分）' : ''}
     </Link>
   </Stack>;
@@ -38,7 +38,7 @@ function OwnerName({ row, viewerId }: { row: PlayerRankingRow; viewerId: string 
   if (!row.user_id) return <Typography variant="body2" color="text.secondary">担当未設定</Typography>;
   if (!row.member_id) return <Typography variant="body2" color="text.secondary">{row.nickname}（退会済み）</Typography>;
   return <Link component={NextLink} href={row.user_id === viewerId ? '/user' : `/members/${row.member_id}`}
-    underline="hover" color="text.secondary" variant="body2">{row.nickname}</Link>;
+    underline="hover" color="text.secondary" variant="body2" sx={{ overflowWrap: 'anywhere' }}>{row.nickname}</Link>;
 }
 
 function PlayerName({ row, returnTo }: { row: PlayerRankingRow; returnTo: string }) {
@@ -208,13 +208,13 @@ export default function DisplayOrgRankings({ initialData, initialError, initialQ
         onChange={(_event, value) => { if (value) change({ grouping: value }); }}>
         <ToggleButton value="player" sx={{ flex: 1, whiteSpace: 'nowrap' }}>選手別合算</ToggleButton><ToggleButton value="member_player" sx={{ flex: 1, whiteSpace: 'nowrap' }}>メンバー×選手</ToggleButton>
       </ToggleButtonGroup>}
-      {target === 'players' && grouping === 'member_player' && <FormControl size="small" sx={{ minWidth: 200 }}>
+      {target === 'players' && grouping === 'member_player' && <FormControl size="small" sx={{ minWidth: 200, maxWidth: '100%' }}>
         <InputLabel id="ranking-member-label" shrink>担当メンバー</InputLabel>
         <Select labelId="ranking-member-label" label="担当メンバー" value={memberUserId}
           notched displayEmpty renderValue={(value) => value ? `${selectedMember?.nickname}${selectedMember?.is_former ? '（退会済み）' : ''}` : 'すべて'}
           onChange={(event) => change({ member_user_id: event.target.value || null })}>
           <MenuItem value="">すべて</MenuItem>
-          {memberOptions.map((member) => <MenuItem key={member.user_id} value={member.user_id}>
+          {memberOptions.map((member) => <MenuItem key={member.user_id} value={member.user_id} sx={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}>
             {member.nickname}{member.is_former ? '（退会済み）' : ''}
           </MenuItem>)}
         </Select>

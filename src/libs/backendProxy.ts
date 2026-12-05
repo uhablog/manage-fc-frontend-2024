@@ -22,7 +22,7 @@ export const proxyBackend = async (
     const body = await response.text();
     return new Response(body || null, {
       status: response.status,
-      headers: { 'Content-Type': response.headers.get('Content-Type') || 'application/json' }
+      headers: { 'Content-Type': response.headers.get('Content-Type') || 'application/json', 'Cache-Control': 'no-store' }
     });
   } catch (error) {
     console.error('backend proxy error', error);
