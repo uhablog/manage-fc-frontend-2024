@@ -156,9 +156,9 @@ export function OwnershipHistory({ active }: { active: boolean }) {
   }, []);
   useEffect(() => { if (active && !loaded && !loading && !error) void load(); }, [active, loaded, loading, error, load]);
   const actionLabel = (entry: UserOwnershipEntry) => {
-    if (entry.action === "import") return `組織に取り込み · ${entry.new_owner_name || "未保有"}`;
-    if (entry.action === "unassign") return `${entry.previous_owner_name || "未保有"} → 未保有`;
-    return `${entry.previous_owner_name || "未保有"} → ${entry.new_owner_name || "未保有"}`;
+    if (entry.action === "import") return `組織に取り込み · ${entry.new_owner_name || "フリー"}`;
+    if (entry.action === "unassign") return `${entry.previous_owner_name || "フリー"} → フリー`;
+    return `${entry.previous_owner_name || "フリー"} → ${entry.new_owner_name || "フリー"}`;
   };
   return <Box component="section" sx={{ mt: 5 }}>
     <Typography variant="h6" fontWeight={700} sx={{ mb: 1 }}>保有変更履歴</Typography>

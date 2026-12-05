@@ -16,6 +16,7 @@ import { MatchResult, UserDashboardData, UserStats } from "@/types/UserDashboard
 import { HeadToHead, Member } from "@/types/MemberProfile";
 import { memberHref, useMemberLinks } from "@/libs/useMemberLinks";
 import { playerCareerHref } from "@/libs/playerCareerLinks";
+import { useAdminAccess } from "@/libs/useAdminAccess";
 import UserEmblem from "./UserEmblem";
 import { OwnershipHistory, PlayerContributions, PlayerRanking, RecentForm, YearlyRecap } from "./UserAnalysis";
 
@@ -189,6 +190,7 @@ export default function DisplayUserInfo({ user, initialData, memberId, initialMe
   const searchParams = useSearchParams();
   const memberIds = useMemberLinks();
   const isSelf = !memberId;
+  const isAdmin = useAdminAccess();
   const basePath = memberId ? `/members/${memberId}` : "/user";
   const dashboardPath = memberId ? `/api/user/members/${memberId}/dashboard` : "/api/user/dashboard";
   const recapPath = memberId ? `/api/user/members/${memberId}/recap` : "/api/user/recap";
@@ -231,7 +233,7 @@ export default function DisplayUserInfo({ user, initialData, memberId, initialMe
         <Avatar src={isSelf ? user.picture || undefined : member?.emblem_url || undefined} alt={isSelf ? user.name || "プロフィール" : member?.nickname || "メンバー"} sx={{ width: 64, height: 64 }} />
         <Box><Typography variant="overline" color="text.secondary">{isSelf ? "マイページ" : "メンバープロフィール"}</Typography><Typography variant="h4" component="h1" fontWeight={700}>{isSelf ? user.name || user.nickname || "ユーザー" : member?.nickname || "メンバー"}</Typography><Typography variant="body2" color="text.secondary">確定済み試合の戦績</Typography></Box>
       </Stack>
-      {isSelf ? <Stack direction="row" alignItems="center" spacing={1}><UserEmblem userId={user.sub || ""} compact /><Button href="/api/auth/logout" size="small" color="inherit">ログアウト</Button></Stack>
+      {isSelf ? <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap" useFlexGap>{isAdmin && <Button component={NextLink} href="/admin/players" variant="outlined" size="small">管理</Button>}<UserEmblem userId={user.sub || ""} compact /><Button href="/api/auth/logout" size="small" color="inherit">ログアウト</Button></Stack>
         : <Button component={NextLink} href="/members">メンバー一覧へ</Button>}
     </Stack>
     {data && <StatsStrip stats={data.summary} />}
