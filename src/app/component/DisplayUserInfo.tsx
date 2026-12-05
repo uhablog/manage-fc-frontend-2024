@@ -18,6 +18,8 @@ import { memberHref, useMemberLinks } from "@/libs/useMemberLinks";
 import { playerCareerHref } from "@/libs/playerCareerLinks";
 import { useAdminAccess } from "@/libs/useAdminAccess";
 import UserEmblem from "./UserEmblem";
+import UserDisplayName from "./UserDisplayName";
+import { AccountProfile } from "@/types/UserProfile";
 import { OwnershipHistory, PlayerContributions, PlayerRanking, RecentForm, YearlyRecap } from "./UserAnalysis";
 
 type Props = {
@@ -26,6 +28,7 @@ type Props = {
   memberId?: string;
   initialMember?: Member | null;
   initialHeadToHead?: HeadToHead | null;
+  initialProfile?: AccountProfile | null;
 };
 type Position = "ALL" | "FW" | "MF" | "DF" | "GK" | "UNSET";
 const positions: { value: Position; label: string }[] = [
@@ -185,7 +188,7 @@ function Roster({ apiPath, active, contributions, showHistory, returnPath }: {
   </Box>;
 }
 
-export default function DisplayUserInfo({ user, initialData, memberId, initialMember, initialHeadToHead }: Props) {
+export default function DisplayUserInfo({ user, initialData, memberId, initialMember, initialHeadToHead, initialProfile }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const memberIds = useMemberLinks();
@@ -229,9 +232,12 @@ export default function DisplayUserInfo({ user, initialData, memberId, initialMe
   };
   return <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 }, pb: { xs: 12, md: 6 } }}>
     <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "flex-start", sm: "center" }} justifyContent="space-between" spacing={2} sx={{ mb: 3 }}>
-      <Stack direction="row" alignItems="center" spacing={2}>
-        <Avatar src={isSelf ? user.picture || undefined : member?.emblem_url || undefined} alt={isSelf ? user.name || "プロフィール" : member?.nickname || "メンバー"} sx={{ width: 64, height: 64 }} />
-        <Box><Typography variant="overline" color="text.secondary">{isSelf ? "マイページ" : "メンバープロフィール"}</Typography><Typography variant="h4" component="h1" fontWeight={700}>{isSelf ? user.name || user.nickname || "ユーザー" : member?.nickname || "メンバー"}</Typography><Typography variant="body2" color="text.secondary">確定済み試合の戦績</Typography></Box>
+      <Stack direction="row" alignItems="center" spacing={2} sx={{ minWidth: 0, maxWidth: '100%' }}>
+        <Avatar src={isSelf ? user.picture || undefined : member?.emblem_url || undefined} alt={isSelf ? "プロフィール" : member?.nickname || "メンバー"} sx={{ width: 64, height: 64, flexShrink: 0 }} />
+        <Box sx={{ minWidth: 0, overflowWrap: 'anywhere' }}><Typography variant="overline" color="text.secondary">{isSelf ? "マイページ" : "メンバープロフィール"}</Typography>
+          {isSelf ? <UserDisplayName initialProfile={initialProfile} defaultName={user.nickname || undefined}/>
+            : <Typography variant="h4" component="h1" fontWeight={700}>{member?.nickname || "メンバー"}</Typography>}
+          <Typography variant="body2" color="text.secondary">確定済み試合の戦績</Typography></Box>
       </Stack>
       {isSelf ? <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap" useFlexGap>{isAdmin && <Button component={NextLink} href="/admin/players" variant="outlined" size="small">管理</Button>}<UserEmblem userId={user.sub || ""} compact /><Button href="/api/auth/logout" size="small" color="inherit">ログアウト</Button></Stack>
         : <Button component={NextLink} href="/members">メンバー一覧へ</Button>}

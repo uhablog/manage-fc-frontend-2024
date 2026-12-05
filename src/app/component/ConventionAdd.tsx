@@ -142,7 +142,7 @@ const ConventionAdd = () => {
               helperText={teams[index]['auth0_user_id'] === ''? '監督名を入力してください。': ''}
             >
               {orgUsers.map((user) => (
-                <MenuItem key={user.auth0_user_id} value={user.auth0_user_id}>
+                <MenuItem key={user.auth0_user_id} value={user.auth0_user_id} sx={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}>
                   {user.nickname}
                 </MenuItem>
               ))}

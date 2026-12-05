@@ -10,6 +10,7 @@ export async function GET(
   const accessTokenResult = await getAccessToken();
   const result = await fetch(`${process.env.API_ENDPOINT}/api/user/head2head?user_id=${user_id}`, {
     method: 'GET',
+    cache: 'no-store',
     headers: {
       'Authorization': `Bearer ${accessTokenResult.accessToken}`
     }
@@ -19,5 +20,5 @@ export async function GET(
 
   return Response.json({
     ...json
-  });
+  }, { headers: { 'Cache-Control': 'no-store' } });
 };
