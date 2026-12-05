@@ -7,11 +7,14 @@ import {
 } from '@mui/material';
 import { Download, Share } from '@mui/icons-material';
 import { ResultExportResponse } from '@/types/ResultExport';
-import { prepareResultExport, PreparedResultExport, renderResultExport, resultExportFilename } from '@/libs/resultExportCanvas';
+import { TransferArticle, TransferResponse } from '@/types/TransferNews';
+import { transferHeadline } from '@/libs/transferNews';
+import { prepareResultExport, prepareTransferAnnouncement, PreparedResultExport, renderResultExport, resultExportFilename } from '@/libs/resultExportCanvas';
 
-type Props = { kind: 'game' | 'convention'; id: string; onClose: () => void };
+type Props = { kind: 'game' | 'convention' | 'transfer'; id: string; onClose: () => void };
 
 export default function ResultExportDialog({ kind, id, onClose }: Props) {
+  const exportLabel = kind === 'game' ? '試合結果' : kind === 'convention' ? '大会結果' : '移籍発表';
   const [prepared, setPrepared] = useState<PreparedResultExport | null>(null);
   const [page, setPage] = useState(0);
   const [retry, setRetry] = useState(0);
@@ -36,14 +39,21 @@ export default function ResultExportDialog({ kind, id, onClose }: Props) {
     setLoading(true); setError(''); setPrepared(null); setPage(0);
     const load = async () => {
       try {
-        const response = await fetch(`/api/${kind}/${encodeURIComponent(id)}/result-export`, {
+        const endpoint = kind === 'transfer' ? `/api/transfers/${encodeURIComponent(id)}` : `/api/${kind}/${encodeURIComponent(id)}/result-export`;
+        const response = await fetch(endpoint, {
           cache: 'no-store', signal: controller.signal,
         });
-        const body: ResultExportResponse = await response.json();
+        const body: ResultExportResponse | TransferResponse<TransferArticle> = await response.json();
         if (!response.ok || !body.success) throw new Error(!body.success ? body.message : '画像用データを取得できませんでした。');
-        if (body.data.kind !== kind) throw new Error('画像用データの種類が一致しません。');
         if (controller.signal.aborted) return;
-        const result = await prepareResultExport(body.data);
+        let result: PreparedResultExport;
+        if (kind === 'transfer') {
+          if (!('player' in body.data)) throw new Error('画像用データの種類が一致しません。');
+          result = await prepareTransferAnnouncement(body.data);
+        } else {
+          if (!('kind' in body.data) || body.data.kind !== kind) throw new Error('画像用データの種類が一致しません。');
+          result = await prepareResultExport(body.data);
+        }
         if (!controller.signal.aborted) setPrepared(result);
       } catch (cause) {
         if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : '画像用データを取得できませんでした。');
@@ -85,7 +95,7 @@ export default function ResultExportDialog({ kind, id, onClose }: Props) {
     if (!ready || !image || sharing) return;
     setSharing(true); setShareError('');
     try {
-      await navigator.share({ files: [image.file], title: `${prepared.data.convention.name} ${kind === 'game' ? '試合結果' : '大会結果'}` });
+      await navigator.share({ files: [image.file], title: prepared.data.kind === 'transfer' ? transferHeadline(prepared.data.article) : `${prepared.data.convention.name} ${exportLabel}` });
     } catch (cause) {
       if (active.current && !(cause instanceof Error && cause.name === 'AbortError')) setShareError('共有できませんでした。もう一度試すか、PNGを保存してください。');
     } finally {
@@ -94,7 +104,7 @@ export default function ResultExportDialog({ kind, id, onClose }: Props) {
   };
 
   return <Dialog open onClose={onClose} fullWidth maxWidth="sm" aria-labelledby="result-export-title">
-    <DialogTitle id="result-export-title">{kind === 'game' ? '試合結果' : '大会結果'}の画像出力</DialogTitle>
+    <DialogTitle id="result-export-title">{exportLabel}の画像出力</DialogTitle>
     <DialogContent>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>1080×1350のPNGです。表示中の画像をそのまま保存・共有できます。</Typography>
       {loading ? <Stack alignItems="center" spacing={2} sx={{py:6}}><CircularProgress size={28}/><Typography>画像用データを取得しています。</Typography></Stack>
@@ -108,7 +118,7 @@ export default function ResultExportDialog({ kind, id, onClose }: Props) {
             <Box aria-busy={rendering} sx={{minHeight:200, textAlign:'center'}}>
               {rendering ? <Stack alignItems="center" spacing={2} sx={{py:6}}><CircularProgress size={28}/><Typography>画像を生成しています。</Typography></Stack>
                 : imageError ? <Alert severity="error" action={<Button onClick={()=>setRenderRetry(value=>value+1)}>再試行</Button>}>{imageError}</Alert>
-                  : image?.page === page && <Box component="img" src={image.url} alt={`${prepared.data.convention.name}の${kind==='game'?'試合結果':'大会結果'} ${page+1}枚目`}
+                  : image?.page === page && <Box component="img" src={image.url} alt={`${prepared.data.kind === 'transfer' ? prepared.data.article.player.name : prepared.data.convention.name}の${exportLabel} ${page+1}枚目`}
                     sx={{display:'block',width:'100%',height:'auto',borderRadius:1}} />}
             </Box>
             <Typography variant="caption" color="text.secondary" sx={{display:'block',mt:1}}>

@@ -325,7 +325,7 @@ const AdminPlayerManagement = () => {
               <InputLabel>保有者</InputLabel>
               <Select value={ownerFilter} label="保有者" onChange={(event) => { setOwnerFilter(event.target.value); setPage(1); }}>
                 <MenuItem value="all">すべて</MenuItem>
-                <MenuItem value="unowned">未保有</MenuItem>
+                <MenuItem value="unowned">フリー</MenuItem>
                 {members.map((member) => <MenuItem key={member.id} value={member.id}>{member.nickname}</MenuItem>)}
               </Select>
             </FormControl>
@@ -338,7 +338,7 @@ const AdminPlayerManagement = () => {
               <FormControl sx={{ minWidth: 220 }}>
                 <InputLabel>一括変更先</InputLabel>
                 <Select value={bulkOwner} label="一括変更先" onChange={(event) => setBulkOwner(event.target.value)}>
-                  <MenuItem value="">未保有</MenuItem>
+                  <MenuItem value="">フリー</MenuItem>
                   {members.map((member) => <MenuItem key={member.id} value={member.id}>{member.nickname}</MenuItem>)}
                 </Select>
               </FormControl>
@@ -369,7 +369,7 @@ const AdminPlayerManagement = () => {
                     <TableCell>{player.nationality || '-'}</TableCell>
                     <TableCell>
                       <Select size="small" value={player.owner_member_id || ''} disabled={busy} onChange={(event) => updateOwner(player.id, event.target.value || null)} sx={{ minWidth: 160 }}>
-                        <MenuItem value="">未保有</MenuItem>
+                        <MenuItem value="">フリー</MenuItem>
                         {members.map((member) => <MenuItem key={member.id} value={member.id}>{member.nickname}</MenuItem>)}
                       </Select>
                     </TableCell>
@@ -395,7 +395,7 @@ const AdminPlayerManagement = () => {
             <FormControl fullWidth>
               <InputLabel>保有者（任意）</InputLabel>
               <Select value={importOwner} label="保有者（任意）" onChange={(event) => setImportOwner(event.target.value)}>
-                <MenuItem value="">未保有として追加</MenuItem>
+                <MenuItem value="">フリー</MenuItem>
                 {members.map((member) => <MenuItem key={member.id} value={member.id}>{member.nickname}</MenuItem>)}
               </Select>
             </FormControl>
@@ -481,7 +481,7 @@ const AdminPlayerManagement = () => {
       <Dialog open={historyOpen} onClose={() => setHistoryOpen(false)} fullWidth>
         <DialogTitle>{historyPlayerName}の保有者変更履歴</DialogTitle>
         <DialogContent dividers>
-          {history.map((entry) => <Box key={entry.id} sx={{ mb: 2 }}><Typography>{entry.previous_owner_nickname || '未保有'} → {entry.new_owner_nickname || '未保有'}</Typography><Typography variant="caption">{new Date(entry.changed_date).toLocaleString('ja-JP')} / {entry.changed_by_nickname}</Typography></Box>)}
+          {history.map((entry) => <Box key={entry.id} sx={{ mb: 2 }}><Typography>{entry.previous_owner_nickname || 'フリー'} → {entry.new_owner_nickname || 'フリー'}</Typography><Typography variant="caption">{new Date(entry.changed_date).toLocaleString('ja-JP')} / {entry.changed_by_nickname}</Typography></Box>)}
           {history.length === 0 && <Typography>変更履歴はありません</Typography>}
         </DialogContent>
         <DialogActions><Button onClick={() => setHistoryOpen(false)}>閉じる</Button></DialogActions>

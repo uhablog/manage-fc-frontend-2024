@@ -1,4 +1,6 @@
 import { ExportWinner, ResultExportData } from '@/types/ResultExport';
+import { TransferAnnouncementData, TransferArticle } from '@/types/TransferNews';
+import { transferDate, transferLabels, transferPhoto } from '@/libs/transferNews';
 
 export const RESULT_IMAGE_WIDTH = 1080;
 export const RESULT_IMAGE_HEIGHT = 1350;
@@ -13,8 +15,9 @@ const FONT = '"Roboto", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif';
 type Text = { kind: 'text'; text: string; x: number; y: number; size: number; color: string; bold: boolean; align: CanvasTextAlign };
 type Rule = { kind: 'rule'; y: number };
 type Emblem = { kind: 'emblem'; url: string | null; label: string; x: number; y: number; size: number };
-export type ExportPage = (Text | Rule | Emblem)[];
-export type PreparedResultExport = { pages: ExportPage[]; data: ResultExportData };
+type Photo = { kind: 'photo'; url: string; label: string; x: number; y: number; width: number; height: number };
+export type ExportPage = (Text | Rule | Emblem | Photo)[];
+export type PreparedResultExport = { pages: ExportPage[]; data: ResultExportData | TransferAnnouncementData };
 
 function font(size: number, bold = false) { return `${bold ? 700 : 400} ${size}px ${FONT}`; }
 function text(value: string, x: number, y: number, size = 28, color = WHITE, bold = false, align: CanvasTextAlign = 'left'): Text {
@@ -158,6 +161,32 @@ export async function prepareResultExport(data: ResultExportData): Promise<Prepa
   return {pages,data};
 }
 
+export async function prepareTransferAnnouncement(article: TransferArticle): Promise<PreparedResultExport> {
+  await document.fonts.ready;
+  const ctx = document.createElement('canvas').getContext('2d');
+  if (!ctx) throw new Error('このブラウザでは画像を生成できません。');
+  const names = wrap(ctx, article.player.name, 940, 62);
+  const page: ExportPage = [
+    text('MaeMob', P, 74, 36, WHITE, true), text('TRANSFER NEWS', RIGHT, 72, 23, BLUE, true, 'right'),
+    text(transferLabels[article.type], P, 180, 66, BLUE, true),
+    text('保有者変更を確認', RIGHT, 178, 24, MUTED, false, 'right'),
+    {kind:'photo',url:transferPhoto(article.player.footballapi_player_id),label:article.player.name,x:300,y:230,width:480,height:450},
+    text(clipped(ctx,names[0],940,62),P,770,62,WHITE,true),
+    ...(names.length>1?[text(clipped(ctx,names.slice(1).join(''),940,62),P,846,62,WHITE,true)]:[]),
+    text(`${article.player.position || '—'}  /  ${article.player.nationality || '—'}`,P,902,26,MUTED),
+    {kind:'rule',y:940},text('FROM',230,983,22,MUTED,true,'center'),text('TO',850,983,22,MUTED,true,'center'),
+    {kind:'emblem',url:article.previous_owner?.emblem_url || null,label:article.previous_owner?.name || 'フリー',x:230,y:1052,size:92},
+    {kind:'emblem',url:article.new_owner?.emblem_url || null,label:article.new_owner?.name || 'フリー',x:850,y:1052,size:92},
+    text('→',540,1072,56,BLUE,true,'center'),
+  ];
+  for (const [party,x] of [[article.previous_owner,230],[article.new_owner,850]] as const) {
+    const lines=wrap(ctx,party?.name || 'フリー',330,30);
+    lines.slice(0,3).forEach((line,index)=>page.push(text(index===2?clipped(ctx,lines.slice(2).join(''),330,30):line,x,1132+index*38,30,WHITE,true,'center')));
+  }
+  page.push({kind:'rule',y:1264},text(`発表  ${transferDate(article.published_at)} JST`,P,1306,22,MUTED),text('1 / 1',RIGHT,1306,23,WHITE,true,'right'));
+  return {pages:[page],data:{kind:'transfer',article}};
+}
+
 function loadEmblem(url: string): Promise<HTMLImageElement | null> {
   return new Promise(resolve=>{
     const image = new Image();
@@ -172,7 +201,7 @@ function loadEmblem(url: string): Promise<HTMLImageElement | null> {
 export async function renderResultExport(prepared: PreparedResultExport, index: number): Promise<Blob> {
   const commands = prepared.pages[index];
   if (!commands) throw new Error('画像のページが見つかりません。');
-  const urls = [...new Set(commands.filter((command):command is Emblem=>command.kind==='emblem' && Boolean(command.url)).map(command=>command.url!))];
+  const urls = [...new Set(commands.filter((command):command is Emblem | Photo=>(command.kind==='emblem' || command.kind==='photo') && Boolean(command.url)).map(command=>command.url!))];
   const images = new Map(await Promise.all(urls.map(async url=>[url,await loadEmblem(url)] as const)));
   const draw = async (useImages: boolean) => {
     const canvas = document.createElement('canvas'); canvas.width=RESULT_IMAGE_WIDTH;canvas.height=RESULT_IMAGE_HEIGHT;
@@ -186,6 +215,15 @@ export async function renderResultExport(prepared: PreparedResultExport, index: 
         ctx.fillText(command.text,command.x,command.y);
       } else if(command.kind==='rule') {
         ctx.strokeStyle='#263850';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P,command.y);ctx.lineTo(RIGHT,command.y);ctx.stroke();
+      } else if (command.kind==='photo') {
+        const image=useImages?images.get(command.url):null;
+        if(image) {
+          const scale=Math.min(command.width/image.naturalWidth,command.height/image.naturalHeight);
+          ctx.drawImage(image,command.x+(command.width-image.naturalWidth*scale)/2,command.y+(command.height-image.naturalHeight*scale)/2,image.naturalWidth*scale,image.naturalHeight*scale);
+        } else {
+          ctx.fillStyle='#16314f';ctx.fillRect(command.x,command.y,command.width,command.height);
+          ctx.font=font(140,true);ctx.fillStyle=BLUE;ctx.textAlign='center';ctx.fillText(Array.from(command.label)[0] || '?',command.x+command.width/2,command.y+command.height/2+48);
+        }
       } else {
         const {x,y,size}=command;
         ctx.save();ctx.beginPath();ctx.arc(x,y,size/2,0,Math.PI*2);ctx.clip();ctx.fillStyle='#19314e';ctx.fillRect(x-size/2,y-size/2,size,size);
@@ -206,7 +244,8 @@ export async function renderResultExport(prepared: PreparedResultExport, index: 
   catch { return draw(false); } // A canvas rejected by an external emblem is regenerated safely.
 }
 
-export function resultExportFilename(data: ResultExportData, index: number) {
+export function resultExportFilename(data: ResultExportData | TransferAnnouncementData, index: number) {
+  if(data.kind==='transfer') return `MaeMob_移籍発表_${data.article.player.name.replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').slice(0,60)}_${data.article.id.slice(0,8)}.png`;
   const name = data.convention.name.replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').slice(0,60);
   const id = data.kind==='game' ? data.game.id : data.convention.id;
   return `MaeMob_${data.kind==='game'?'試合結果':'大会結果'}_${name}_${id.slice(0,8)}_${String(index+1).padStart(2,'0')}.png`;
