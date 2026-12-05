@@ -1,5 +1,5 @@
 'use client'
-import { AccountBalance, AdminPanelSettings, Groups, Home } from "@mui/icons-material";
+import { AccountBalance, AdminPanelSettings, EmojiEvents, Groups, Home } from "@mui/icons-material";
 import { BottomNavigation, BottomNavigationAction } from "@mui/material";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -24,12 +24,19 @@ const nav_items = [
     icon: <Groups/>,
     href: '/members'
   },
+  {
+    value: '/rankings',
+    label: 'ランキング',
+    icon: <EmojiEvents/>,
+    href: '/rankings'
+  },
 ];
 
 const MobileBottomNav = () => {
 
   const pathname = usePathname();
-  const value = pathname.startsWith('/members') ? '/members'
+  const value = pathname.startsWith('/rankings') ? '/rankings'
+    : pathname.startsWith('/members') ? '/members'
     : pathname.startsWith('/user') ? '/user'
     : pathname.startsWith('/admin') ? '/admin/players' : '/conventions';
   const isAdmin = useAdminAccess();
@@ -53,7 +60,8 @@ const MobileBottomNav = () => {
       }}
     >
       {visibleItems.map((item, index) => (
-        <BottomNavigationAction key={index} value={item.value} label={item.label} icon={item.icon} LinkComponent={Link} href={item.href} />
+        <BottomNavigationAction key={index} value={item.value} label={item.label} icon={item.icon} LinkComponent={Link} href={item.href}
+          sx={{ minWidth: 0, px: 0.5, '& .MuiBottomNavigationAction-label': { whiteSpace: 'nowrap', fontSize: 11, '&.Mui-selected': { fontSize: 11 } } }} />
       ))}
     </BottomNavigation>
   )
