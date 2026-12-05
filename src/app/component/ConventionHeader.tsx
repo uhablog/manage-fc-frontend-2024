@@ -1,5 +1,6 @@
 import { Convention } from "@/types/Convention";
 import ConventionCopyDialog from "./ConventionCopyDialog";
+import ResultExportDialog from "./ResultExportDialog";
 import {
   Alert,
   Box,
@@ -42,6 +43,7 @@ const ConventionHeader = ({id, value, handleChange}: Props) => {
   const [dateError, setDateError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [copyDialogOpen, setCopyDialogOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: "",
@@ -149,6 +151,7 @@ const ConventionHeader = ({id, value, handleChange}: Props) => {
               )}
             </Box>
             <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+              <Button variant="outlined" onClick={() => setExportOpen(true)} disabled={!convention}>画像出力</Button>
               <Button variant="outlined" onClick={openDialog} disabled={!convention}>
                 編集
               </Button>
@@ -214,6 +217,7 @@ const ConventionHeader = ({id, value, handleChange}: Props) => {
           onClose={() => setCopyDialogOpen(false)}
         />
       )}
+      {exportOpen && <ResultExportDialog kind="convention" id={id} onClose={() => setExportOpen(false)} />}
       <Snackbar
         open={snackbar.open}
         autoHideDuration={4000}

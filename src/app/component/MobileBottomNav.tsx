@@ -1,9 +1,8 @@
 'use client'
-import { AccountBalance, AdminPanelSettings, Groups, Home } from "@mui/icons-material";
+import { AccountBalance, EmojiEvents, Groups, Home, Newspaper } from "@mui/icons-material";
 import { BottomNavigation, BottomNavigationAction } from "@mui/material";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useAdminAccess } from "@/libs/useAdminAccess";
 
 const nav_items = [
   {
@@ -24,21 +23,23 @@ const nav_items = [
     icon: <Groups/>,
     href: '/members'
   },
+  {
+    value: '/rankings',
+    label: 'ランキング',
+    icon: <EmojiEvents/>,
+    href: '/rankings'
+  },
+  { value: '/transfers', label: 'ニュース', icon: <Newspaper/>, href: '/transfers' },
 ];
 
 const MobileBottomNav = () => {
 
   const pathname = usePathname();
-  const value = pathname.startsWith('/members') ? '/members'
+  const value = pathname.startsWith('/transfers') ? '/transfers'
+    : pathname.startsWith('/rankings') ? '/rankings'
+    : pathname.startsWith('/members') ? '/members'
     : pathname.startsWith('/user') ? '/user'
-    : pathname.startsWith('/admin') ? '/admin/players' : '/conventions';
-  const isAdmin = useAdminAccess();
-  const visibleItems = isAdmin
-    ? [
-        ...nav_items,
-        { value: '/admin/players', label: '管理', icon: <AdminPanelSettings/>, href: '/admin/players' }
-      ]
-    : nav_items;
+    : pathname.startsWith('/admin') ? '/user' : '/conventions';
 
   return (
     <BottomNavigation
@@ -52,8 +53,9 @@ const MobileBottomNav = () => {
         zIndex: (theme) => theme.zIndex.appBar,
       }}
     >
-      {visibleItems.map((item, index) => (
-        <BottomNavigationAction key={index} value={item.value} label={item.label} icon={item.icon} LinkComponent={Link} href={item.href} />
+      {nav_items.map((item, index) => (
+        <BottomNavigationAction key={index} value={item.value} label={item.label} icon={item.icon} LinkComponent={Link} href={item.href}
+          sx={{ minWidth: 0, px: 0.5, '& .MuiBottomNavigationAction-label': { whiteSpace: 'nowrap', fontSize: 11, '&.Mui-selected': { fontSize: 11 } } }} />
       ))}
     </BottomNavigation>
   )

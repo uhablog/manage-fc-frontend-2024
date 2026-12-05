@@ -8,6 +8,7 @@ import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { memberHref, useMemberLinks } from "@/libs/useMemberLinks";
+import ResultExportDialog from "./ResultExportDialog";
 
 type Props = {
   convention_id: string;
@@ -21,6 +22,7 @@ export default function ButtonAppBar({ convention_id, game_id, game }: Props) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [exportOpen, setExportOpen] = useState(false);
 
   const closeConfirm = () => {
     if (!submitting) setConfirmOpen(false);
@@ -52,15 +54,19 @@ export default function ButtonAppBar({ convention_id, game_id, game }: Props) {
   return <>
     <Box sx={{ flexGrow: 1, width: "100%" }}>
       <AppBar position="static">
-        <Toolbar sx={{ gap: 1 }}>
+        <Toolbar sx={{ gap: 1, flexWrap: 'wrap' }}>
           <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>MaeMob</Typography>
           <Button component={NextLink} href={`/conventions/${convention_id}`} color="inherit">大会へ</Button>
+          {game && <Button color="inherit" onClick={() => setExportOpen(true)} disabled={!game.confirmed}
+            aria-label={game.confirmed ? '画像出力' : '画像出力（試合確定後に利用できます）'}>画像出力</Button>}
           {game && <Button color="inherit" startIcon={<Delete />} onClick={() => setConfirmOpen(true)}>
             試合を削除
           </Button>}
         </Toolbar>
       </AppBar>
     </Box>
+    {game && !game.confirmed && <Typography variant="caption" color="text.secondary" sx={{ px: 2 }}>画像出力は試合結果の確定後に利用できます。</Typography>}
+    {exportOpen && <ResultExportDialog kind="game" id={game_id} onClose={() => setExportOpen(false)} />}
     {game && <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ px: 2, py: 1 }}>
       {memberHref(game.home_team_auth0_user_id, memberIds) && <Button component={NextLink} size="small" href={memberHref(game.home_team_auth0_user_id, memberIds)!}>{game.home_team_name}の担当者</Button>}
       {memberHref(game.away_team_auth0_user_id, memberIds) && <Button component={NextLink} size="small" href={memberHref(game.away_team_auth0_user_id, memberIds)!}>{game.away_team_name}の担当者</Button>}
