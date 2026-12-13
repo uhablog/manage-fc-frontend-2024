@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# サッカーゲーム管理アプリ — フロントエンド
 
-## Getting Started
+友人と行うサッカーゲームの試合結果や選手情報を管理する、自主開発のWebアプリです。Next.jsとTypeScriptで実装し、利用者の要望に合わせて機能を追加しています。
 
-First, run the development server:
+## できること
+
+- 大会・試合結果の登録と確認
+- チーム、選手、ランキングの表示
+- Auth0を使ったログインとユーザー情報の表示
+- 試合の詳細や選手の評価など、プレーの記録を確認
+- プロフィールの表示名編集など、日常の利用に合わせた改善
+
+## 担当範囲と開発方針
+
+uhablogが自主開発しているアプリのフロントエンドです。画面・機能の設計、実装、バックエンドとの連携、継続的な改修を行っています。バックエンドは別リポジトリで管理します。
+
+フロントエンド内のRoute HandlerからバックエンドAPIへ接続する構成です。認証情報や外部サービスの秘密情報はサーバー側で取り扱います。
+
+## 技術
+
+| 領域 | 使用技術 |
+| --- | --- |
+| フロントエンド | Next.js App Router / React / TypeScript |
+| UI | Material UI / Emotion |
+| 認証 | Auth0 |
+| 配信 | Vercel |
+
+## 画面の構成
+
+| パス | 主な用途 |
+| --- | --- |
+| `/` | 公開トップ |
+| `/conventions` | 大会一覧 |
+| `/conventions/[id]` | 大会詳細 |
+| `/rankings` | ランキング |
+| `/user` | ユーザー情報 |
+| `/transfers` | 移籍ニュース |
+
+利用者のデータを含む画面画像は、このREADMEには掲載していません。機能の説明は実装を基準に記載しています。
+
+## ローカル開発
+
+`package.json` の `engines` に指定されたNode.jsを使用してください。
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+開発サーバーは [http://localhost:3000](http://localhost:3000) で起動します。認証とAPI連携には、Auth0とバックエンドの環境設定が必要です。実際の資格情報や利用者データをリポジトリにコミットしないでください。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run lint
+npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+アプリはログイン・API連携を含む構成です。環境設定なしで全機能を利用できる単体デモではありません。
 
-## Learn More
+## 関連
 
-To learn more about Next.js, take a look at the following resources:
+- [開発者のGitHub](https://github.com/uhablog)
+- [公開しているバックエンドの設計例](https://github.com/uhablog/maemob-v2-ddd-backend)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+バックエンドの設計例は、同じサッカーゲーム管理を題材にした別リポジトリです。現在の本番バックエンドとの同一性を示すものではありません。
