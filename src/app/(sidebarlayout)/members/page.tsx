@@ -2,6 +2,8 @@ import { getAccessToken, getSession, withPageAuthRequired } from "@auth0/nextjs-
 import DisplayMembers from "@/app/component/DisplayMembers";
 import { MemberDirectoryEntry } from "@/types/MemberProfile";
 
+export const metadata = { title: "メンバー一覧" };
+
 export const dynamic = "force-dynamic";
 
 export default withPageAuthRequired(async function MembersPage() {

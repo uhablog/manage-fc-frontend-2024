@@ -3,6 +3,8 @@ import DisplayUserInfo from "@/app/component/DisplayUserInfo";
 import { UserDashboardData } from "@/types/UserDashboard";
 import { AccountProfile } from "@/types/UserProfile";
 
+export const metadata = { title: "マイページ" };
+
 export const dynamic = "force-dynamic";
 
 export default withPageAuthRequired(async function UserPage() {

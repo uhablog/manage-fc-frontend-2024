@@ -3,6 +3,8 @@ import DisplayOrgRankings from '@/app/component/DisplayOrgRankings';
 import { rankingPageQuery } from '@/libs/orgRankings';
 import { OrgRankingsData, OrgRankingsResponse } from '@/types/OrgRankings';
 
+export const metadata = { title: "年間ランキング" };
+
 export const dynamic = 'force-dynamic';
 
 export default withPageAuthRequired(async function RankingsPage({ searchParams }: {

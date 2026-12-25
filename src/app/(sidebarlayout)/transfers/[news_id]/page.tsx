@@ -2,6 +2,8 @@ import {getAccessToken,withPageAuthRequired} from '@auth0/nextjs-auth0';
 import {notFound} from 'next/navigation';
 import TransferArticleView from '@/app/component/TransferArticleView';
 import {TransferArticle,TransferResponse} from '@/types/TransferNews';
+export const metadata = { title: "移籍ニュース詳細" };
+
 export const dynamic='force-dynamic';
 export default withPageAuthRequired(async function TransferArticlePage({params}:{params?:Record<string,string|string[]>}) {
   const newsId=typeof params?.news_id==='string'?params.news_id:'';

@@ -2,6 +2,8 @@ import { getAccessToken, withPageAuthRequired } from "@auth0/nextjs-auth0";
 import DisplayConventions from "@/app/component/DisplayConventions";
 import { ConventionDashboardData } from "@/types/ConventionDashboard";
 
+export const metadata = { title: "大会一覧" };
+
 export const dynamic = "force-dynamic";
 
 export default withPageAuthRequired(async function ConventionsPage() {

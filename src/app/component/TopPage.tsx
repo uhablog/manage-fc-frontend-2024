@@ -1,289 +1,216 @@
-import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
-import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
-import Groups2RoundedIcon from "@mui/icons-material/Groups2Rounded";
-import InsightsRoundedIcon from "@mui/icons-material/InsightsRounded";
-import SportsSoccerRoundedIcon from "@mui/icons-material/SportsSoccerRounded";
-import TimelineRoundedIcon from "@mui/icons-material/TimelineRounded";
-import VerifiedRoundedIcon from "@mui/icons-material/VerifiedRounded";
-import {
-  AppBar,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Container,
-  Stack,
-  Toolbar,
-  Typography,
-} from "@mui/material";
-import Grid2 from "@mui/material/Unstable_Grid2/Grid2";
 import Image from "next/image";
-import NextLink from "next/link";
-import topPageDetailImage from "../../../public/maemob-toppage-3.png";
-import topPageImage from "../../../public/maemob-toppage.webp";
+import ArrowDownward from "@mui/icons-material/ArrowDownward";
+import ArrowOutward from "@mui/icons-material/ArrowOutward";
+import SportsSoccer from "@mui/icons-material/SportsSoccer";
+import Star from "@mui/icons-material/Star";
+import styles from "./TopPage.module.css";
 
-const valueProps = [
-  {
-    title: "大会運営をひとつに",
-    description: "大会作成、チーム登録、試合進行を1つの画面遷移で管理できます。",
-    icon: <EmojiEventsRoundedIcon color="primary" sx={{ fontSize: 32 }} />,
-  },
-  {
-    title: "試合結果をすばやく記録",
-    description: "得点、カード、MOM、PKストップまで現場でそのまま入力できます。",
-    icon: <SportsSoccerRoundedIcon color="primary" sx={{ fontSize: 32 }} />,
-  },
-  {
-    title: "個人とチームの成績を可視化",
-    description: "得点・アシスト・失点率などをランキングで振り返れます。",
-    icon: <InsightsRoundedIcon color="primary" sx={{ fontSize: 32 }} />,
-  },
+const features = [
+  { id: "features", title: "試合結果", label: "Match Report" },
+  { id: "standings", title: "順位表", label: "Standings" },
+  { id: "scorers", title: "得点ランキング", label: "Top Scorers" },
+  { id: "transfers", title: "移籍ニュース", label: "Transfer News" },
 ];
 
-const steps = [
-  {
-    title: "ユーザー登録してログイン",
-    description: "Auth0認証ですぐに利用開始。チーム運営者ごとに安全に管理できます。",
-  },
-  {
-    title: "大会とチームを登録",
-    description: "大会を作成し、参加チームや所属選手の情報を整理します。",
-  },
-  {
-    title: "試合結果を入力して共有",
-    description: "試合ごとの記録がそのまま集計され、ランキングや戦績に反映されます。",
-  },
+// Public examples only. No member or tournament data is fetched on this page.
+const standings = [
+  { team: "港FC", won: 3, lost: 0, color: "#104c9f" },
+  { team: "東ユナイテッド", won: 2, lost: 1, color: "#006958" },
+  { team: "森SC", won: 1, lost: 2, color: "#c3371e" },
+  { team: "月丘AC", won: 0, lost: 3, color: "#683982" },
+];
+const [home, east, away] = standings;
+const goals = [
+  { minute: 18, player: "湊", club: home },
+  { minute: 54, player: "蓮", club: away },
+  { minute: 89, player: "湊", club: home },
+];
+const winningGoal = goals[goals.length - 1];
+const homeGoals = goals.filter(goal => goal.club === home);
+const awayGoals = goals.filter(goal => goal.club === away);
+const goalsThisMatch = goals.filter(goal => goal.player === winningGoal.player).length;
+const topScorer = { name: winningGoal.player, club: home, goals: 3 + goalsThisMatch };
+const scorers = [
+  topScorer,
+  { name: "陸", club: east, goals: 4 },
+  { name: "蓮", club: away, goals: 3 },
+  { name: "蒼", club: home, goals: 2 },
 ];
 
-const featurePoints = [
-  {
-    title: "対戦結果の記録",
-    description: "スコア、コメント、試合詳細まで記録して大会の履歴を残せます。",
-    icon: <TimelineRoundedIcon color="primary" sx={{ fontSize: 28 }} />,
-  },
-  {
-    title: "チーム・選手情報の整理",
-    description: "チーム単位でも選手単位でも、見たい情報へすぐアクセスできます。",
-    icon: <Groups2RoundedIcon color="primary" sx={{ fontSize: 28 }} />,
-  },
-  {
-    title: "運営しやすい集計画面",
-    description: "ランキングや成績表示が揃っているので、運営の手間を減らせます。",
-    icon: <VerifiedRoundedIcon color="primary" sx={{ fontSize: 28 }} />,
-  },
-];
+function LoginLink() {
+  return (
+    <a className={styles.login} href="/api/auth/login?returnTo=/conventions">
+      ログイン <ArrowOutward fontSize="small" />
+    </a>
+  );
+}
+
+function MatchPoster() {
+  return (
+    <div className={styles.poster}>
+      <div className={styles.cup}>Weekend Cup <span>/</span> 第3節</div>
+      <div className={styles.result}>
+        <div className={styles.club}>
+          <Image src="/maemob-port.svg" width={96} height={108} alt="" />
+          {home.team}
+        </div>
+        <div>
+          <div className={styles.score}>{homeGoals.length}<span>–</span>{awayGoals.length}</div>
+          <div className={styles.fullTime}>試合終了</div>
+        </div>
+        <div className={styles.club}>
+          <Image src="/maemob-forest.svg" width={96} height={108} alt="" />
+          {away.team}
+        </div>
+      </div>
+      <div className={styles.scorers}>
+        {[{ club: home, teamGoals: homeGoals }, { club: away, teamGoals: awayGoals }].map(({ club, teamGoals }) => (
+          <span key={club.team}>
+            <SportsSoccer fontSize="inherit" />
+            {teamGoals.map(goal => `${goal.minute}′ ${goal.player}`).join("　")}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FeatureLabel({ index }: { index: number }) {
+  const feature = features[index];
+  return (
+    <div className={styles.label}>
+      <span>0{index + 1}</span> {feature.label} <b>{feature.title}</b>
+    </div>
+  );
+}
+
+function MatchReport() {
+  return (
+    <section id="features" className={styles.report}>
+      <Image
+        className={styles.photo}
+        src="/maemob-goal.webp"
+        width={1536}
+        height={1024}
+        unoptimized
+        alt="決勝点を決め、両腕を広げる港FCの背番号9、湊"
+      />
+      <div>
+        <FeatureLabel index={0} />
+        <h2>激闘の90分を振り返る。</h2>
+        <p>一度は追いつかれた港FC。試合終了間際、再びゴールを奪ったのは、先制点を決めた湊だった。</p>
+        <ol className={styles.timeline}>
+          {goals.map(goal => (
+            <li key={goal.minute}>
+              <strong>{goal.minute}′</strong>
+              <SportsSoccer fontSize="small" />
+              <b>{goal.player}</b>
+              <span>{goal.club.team}</span>
+              <i style={{ backgroundColor: goal.club.color }} />
+            </li>
+          ))}
+        </ol>
+        <p>得点やアシストを記録すると、試合の流れを時系列で振り返れます。確定した結果は画像にして仲間と共有できます。</p>
+      </div>
+    </section>
+  );
+}
+
+function Tables() {
+  return (
+    <div className={styles.tables}>
+      <section id="standings">
+        <FeatureLabel index={1} />
+        <h2>{home.team}、{home.won}連勝で首位に。</h2>
+        <table aria-label="WEEKEND CUP 第3節終了時の順位表">
+          <thead>
+            <tr><th>順位</th><th>チーム</th><th>試合</th><th>勝</th><th>敗</th><th>勝点</th></tr>
+          </thead>
+          <tbody>
+            {standings.map(({ team, won, lost, color }, index) => (
+              <tr key={team}>
+                <td>{index + 1}</td>
+                <th scope="row"><i style={{ backgroundColor: color }} />{team}</th>
+                <td>{won + lost}</td><td>{won}</td><td>{lost}</td><td>{won * 3}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p>試合を確定すると勝点や得失点差が順位表に反映されます。</p>
+      </section>
+      <section id="scorers">
+        <FeatureLabel index={2} />
+        <h2>{topScorer.name}、{goalsThisMatch}ゴールで通算{topScorer.goals}得点。</h2>
+        <table aria-label="WEEKEND CUP 第3節終了時の得点ランキング">
+          <thead>
+            <tr><th>順位</th><th>選手</th><th>チーム</th><th>得点</th></tr>
+          </thead>
+          <tbody>
+            {scorers.map(({ name, club, goals }, index) => (
+              <tr key={name}>
+                <td>{index + 1}</td><th scope="row">{name}</th>
+                <td><i style={{ backgroundColor: club.color }} />{club.team}</td><td>{goals}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p>得点のほか、アシストやマン・オブ・ザ・マッチの回数でも選手を比較できます。</p>
+      </section>
+    </div>
+  );
+}
 
 export const TopPageComponent = () => {
   return (
-    <Box sx={{ bgcolor: "#f7fafc", color: "#0f172a" }}>
-      <AppBar position="sticky" color="transparent" elevation={0} sx={{ backdropFilter: "blur(10px)", bgcolor: "rgba(247, 250, 252, 0.9)", borderBottom: "1px solid #e2e8f0" }}>
-        <Container maxWidth="lg">
-          <Toolbar disableGutters sx={{ minHeight: 72 }}>
-            <Typography variant="h6" component="div" sx={{ flexGrow: 1, fontWeight: 700 }}>
-              MaeMob
-            </Typography>
-            <Button
-              component={NextLink}
-              href={`/api/auth/login?returnTo=/conventions`}
-              variant="contained"
-              endIcon={<ArrowForwardRoundedIcon />}
-            >
-              ログインして始める
-            </Button>
-          </Toolbar>
-        </Container>
-      </AppBar>
-
-      <Box component="main">
-        <Box
-          sx={{
-            background: "linear-gradient(180deg, #f8fbff 0%, #eef6ff 48%, #f7fafc 100%)",
-            borderBottom: "1px solid #e2e8f0",
-          }}
-        >
-          <Container maxWidth="lg" sx={{ py: { xs: 8, md: 12 } }}>
-            <Grid2 container spacing={6} alignItems="center">
-              <Grid2 xs={12} md={6}>
-                <Stack spacing={3}>
-                  <Chip label="FC24の大会・試合管理をスムーズに" color="primary" sx={{ width: "fit-content", fontWeight: 600 }} />
-                  <Typography component="h1" variant="h2" sx={{ fontWeight: 800, lineHeight: 1.15 }}>
-                    サッカー大会の運営を、
-                    <Box component="span" sx={{ color: "primary.main", display: "block" }}>
-                      もっとシンプルに。
-                    </Box>
-                  </Typography>
-                  <Typography variant="h6" color="text.secondary" sx={{ lineHeight: 1.8 }}>
-                    MaeMobは、大会登録・試合結果入力・個人成績の集計までを一元化する運営向けアプリです。
-                    現場で記録しやすく、あとから見返しやすい体験に整えています。
-                  </Typography>
-                  <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-                    <Button
-                      component={NextLink}
-                      href="/api/auth/login?returnTo=/conventions"
-                      size="large"
-                      variant="contained"
-                      endIcon={<ArrowForwardRoundedIcon />}
-                    >
-                      無料で始める
-                    </Button>
-                    <Button component={NextLink} href="#features" size="large" variant="outlined">
-                      機能を見る
-                    </Button>
-                  </Stack>
-                </Stack>
-              </Grid2>
-              <Grid2 xs={12} md={6}>
-                <Box
-                  sx={{
-                    overflow: "hidden",
-                    borderRadius: 6,
-                    border: "1px solid #dbeafe",
-                    boxShadow: "0 20px 60px rgba(15, 23, 42, 0.12)",
-                    bgcolor: "#ffffff",
-                  }}
-                >
-                  <Image src={topPageImage} alt="MaeMobのトップイメージ" priority style={{ width: "100%", height: "auto", display: "block" }} />
-                </Box>
-              </Grid2>
-            </Grid2>
-          </Container>
-        </Box>
-
-        <Container maxWidth="lg" sx={{ py: { xs: 8, md: 10 } }}>
-          <Grid2 container spacing={3}>
-            {valueProps.map((item) => (
-              <Grid2 xs={12} md={4} key={item.title}>
-                <Card sx={{ height: "100%", borderRadius: 4, boxShadow: "none", border: "1px solid #e2e8f0" }}>
-                  <CardContent sx={{ p: 4 }}>
-                    <Stack spacing={2}>
-                      {item.icon}
-                      <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                        {item.title}
-                      </Typography>
-                      <Typography color="text.secondary" sx={{ lineHeight: 1.8 }}>
-                        {item.description}
-                      </Typography>
-                    </Stack>
-                  </CardContent>
-                </Card>
-              </Grid2>
-            ))}
-          </Grid2>
-        </Container>
-
-        <Box id="features" sx={{ bgcolor: "#ffffff", borderTop: "1px solid #e2e8f0", borderBottom: "1px solid #e2e8f0" }}>
-          <Container maxWidth="lg" sx={{ py: { xs: 8, md: 10 } }}>
-            <Grid2 container spacing={6} alignItems="center">
-              <Grid2 xs={12} md={5}>
-                <Stack spacing={2.5}>
-                  <Typography variant="overline" color="primary.main" sx={{ fontWeight: 700 }}>
-                    Features
-                  </Typography>
-                  <Typography component="h2" variant="h3" sx={{ fontWeight: 800 }}>
-                    日々の運営に必要な情報へ、
-                    迷わずたどり着けます。
-                  </Typography>
-                  <Typography color="text.secondary" sx={{ lineHeight: 1.9 }}>
-                    MaeMobは入力しやすさだけでなく、運営後の振り返りにも強い構成です。大会・チーム・選手の情報が整理され、必要なデータをすばやく確認できます。
-                  </Typography>
-                  <Stack spacing={2} sx={{ pt: 1 }}>
-                    {featurePoints.map((item) => (
-                      <Stack direction="row" spacing={2} alignItems="flex-start" key={item.title}>
-                        <Box sx={{ mt: 0.5 }}>{item.icon}</Box>
-                        <Box>
-                          <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                            {item.title}
-                          </Typography>
-                          <Typography color="text.secondary" sx={{ lineHeight: 1.8 }}>
-                            {item.description}
-                          </Typography>
-                        </Box>
-                      </Stack>
-                    ))}
-                  </Stack>
-                </Stack>
-              </Grid2>
-              <Grid2 xs={12} md={7}>
-                <Box
-                  sx={{
-                    overflow: "hidden",
-                    borderRadius: 6,
-                    border: "1px solid #e2e8f0",
-                    boxShadow: "0 20px 60px rgba(15, 23, 42, 0.08)",
-                    bgcolor: "#ffffff",
-                  }}
-                >
-                  <Image src={topPageDetailImage} alt="MaeMobの画面イメージ" style={{ width: "100%", height: "auto", display: "block" }} />
-                </Box>
-              </Grid2>
-            </Grid2>
-          </Container>
-        </Box>
-
-        <Container maxWidth="lg" sx={{ py: { xs: 8, md: 10 } }}>
-          <Stack spacing={2} sx={{ mb: 4, textAlign: { xs: "left", md: "center" } }}>
-            <Typography variant="overline" color="primary.main" sx={{ fontWeight: 700 }}>
-              How It Works
-            </Typography>
-            <Typography component="h2" variant="h3" sx={{ fontWeight: 800 }}>
-              導入は3ステップです。
-            </Typography>
-          </Stack>
-          <Grid2 container spacing={3}>
-            {steps.map((step, index) => (
-              <Grid2 xs={12} md={4} key={step.title}>
-                <Card sx={{ height: "100%", borderRadius: 4, boxShadow: "none", border: "1px solid #e2e8f0", bgcolor: "#ffffff" }}>
-                  <CardContent sx={{ p: 4 }}>
-                    <Stack spacing={2}>
-                      <Typography color="primary.main" sx={{ fontWeight: 800 }}>
-                        STEP {index + 1}
-                      </Typography>
-                      <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                        {step.title}
-                      </Typography>
-                      <Typography color="text.secondary" sx={{ lineHeight: 1.8 }}>
-                        {step.description}
-                      </Typography>
-                    </Stack>
-                  </CardContent>
-                </Card>
-              </Grid2>
-            ))}
-          </Grid2>
-        </Container>
-
-        <Box sx={{ bgcolor: "#0f172a", color: "#ffffff" }}>
-          <Container maxWidth="md" sx={{ py: { xs: 8, md: 10 }, textAlign: "center" }}>
-            <Stack spacing={3} alignItems="center">
-              <Typography component="h2" variant="h3" sx={{ fontWeight: 800 }}>
-                大会運営を、記録から共有までスムーズに。
-              </Typography>
-              <Typography sx={{ color: "rgba(255, 255, 255, 0.76)", lineHeight: 1.9 }}>
-                まずはログインして大会を作成し、MaeMobの管理フローを体験してください。
-              </Typography>
-              <Button
-                component={NextLink}
-                href="/api/auth/login?returnTo=/conventions"
-                size="large"
-                variant="contained"
-                color="primary"
-                endIcon={<ArrowForwardRoundedIcon />}
-              >
-                ログインして大会管理を始める
-              </Button>
-            </Stack>
-          </Container>
-        </Box>
-      </Box>
-
-      <Box component="footer" sx={{ bgcolor: "#020617", color: "rgba(255, 255, 255, 0.72)", py: 3 }}>
-        <Container maxWidth="lg">
-          <Typography variant="body2" align="center">
-            ©2024 MaeMob
-          </Typography>
-        </Container>
-      </Box>
-    </Box>
+    <div className={styles.page} lang="ja" id="top">
+      <header className={styles.header}>
+        <div className={styles.masthead}>
+          <a href="#top" className={styles.brand}>MaeMob</a>
+          <nav aria-label="特集">
+            {features.map(({ id, title }) => <a key={id} href={`#${id}`}>{title}</a>)}
+          </nav>
+          <LoginLink />
+        </div>
+      </header>
+      <main>
+        <div className={styles.cover}>
+          <div>
+            <div className={styles.kicker}>FC24 <span>/</span> Match Report</div>
+            <h1>決勝点は、<br /><em>{winningGoal.minute}分。</em></h1>
+            <p>あの一戦を、仲間と何度でも。<br />MaeMobでFC24の試合を記録して、<br />大会の順位や個人成績を振り返ろう。</p>
+            <a className={styles.read} href="#features">特集を読む <ArrowDownward fontSize="small" /></a>
+          </div>
+          <MatchPoster />
+        </div>
+        <div className={styles.byline}>
+          <div><Star fontSize="small" /><span>Player of the Match</span><b>{winningGoal.player}</b>9.2</div>
+          <small>架空の大会を使った表示例</small>
+        </div>
+        <MatchReport />
+        <Tables />
+        <section id="transfers" className={styles.transfer}>
+          <div>
+            <FeatureLabel index={3} />
+            <h2>湊の新天地が決定。</h2>
+            <p>大会で{topScorer.goals}得点を挙げた湊が、ユウからソラへ移籍。次の大会でこのストライカーをどう起用するか、ソラの采配に注目だ。</p>
+            <p>選手の保有者が変わると、移籍ニュースが自動で掲載されます。発表画像を保存して、仲間に知らせましょう。</p>
+          </div>
+          <div className={styles.transferGraphic} aria-hidden="true">
+            <div>Transfer<br />News</div>
+            <span>ユウ　→　ソラ</span>
+          </div>
+        </section>
+        <section className={styles.invite}>
+          <h2>次の主役は、<wbr />あなたたちだ。</h2>
+          <p>大会とチームを登録して、試合の経過を記録。<br />試合後は仲間と順位や個人成績を振り返ろう。</p>
+          <LoginLink />
+          <small>大会の利用には組織への所属が必要です。</small>
+        </section>
+      </main>
+      <footer className={styles.footer}>
+        <a href="#top" className={styles.brand}>MaeMob</a>
+        <a href="#top">ページ上部へ ↑</a>
+      </footer>
+    </div>
   );
 };

@@ -17,6 +17,7 @@ import { HeadToHead, Member } from "@/types/MemberProfile";
 import { memberHref, useMemberLinks } from "@/libs/useMemberLinks";
 import { playerCareerHref } from "@/libs/playerCareerLinks";
 import { useAdminAccess } from "@/libs/useAdminAccess";
+import { useDetailTitle } from "@/libs/useDetailTitle";
 import UserEmblem from "./UserEmblem";
 import UserDisplayName from "./UserDisplayName";
 import { AccountProfile } from "@/types/UserProfile";
@@ -202,6 +203,7 @@ export default function DisplayUserInfo({ user, initialData, memberId, initialMe
   const tab = searchParams.get("tab") === "squad" ? 1 : 0;
   const [data, setData] = useState(initialData);
   const [member, setMember] = useState(initialMember || null);
+  useDetailTitle(isSelf ? null : member?.nickname);
   const [headToHead, setHeadToHead] = useState(initialHeadToHead || null);
   const [error, setError] = useState(initialData ? "" : "概要の取得に失敗しました。");
   const [loading, setLoading] = useState(false);

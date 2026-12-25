@@ -1,6 +1,7 @@
 'use client'
 
 import { Team } from "@/types/Team";
+import { useDetailTitle } from "@/libs/useDetailTitle";
 import {
   Alert,
   Avatar,
@@ -48,6 +49,7 @@ const TeamDetailHeader = ({
   onTeamUpdated,
 }: Props) => {
 
+  useDetailTitle(teamData.team_name);
   const emblemUrl = teamData.emblem_url ?? undefined;
   const memberIds = useMemberLinks();
   const profileHref = memberHref(teamData.auth0_user_id, memberIds);

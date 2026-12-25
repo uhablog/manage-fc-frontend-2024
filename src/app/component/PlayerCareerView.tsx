@@ -11,6 +11,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import { CareerStats, PlayerCareer } from "@/types/PlayerCareer";
+import { useDetailTitle } from "@/libs/useDetailTitle";
 
 type Props = {
   playerId: string;
@@ -47,6 +48,7 @@ function StatLine({ stats, compact = false }: { stats: CareerStats; compact?: bo
 
 export default function PlayerCareerView({ playerId, initialData, initialError, initialConventionId, returnPath }: Props) {
   const [data, setData] = useState(initialData);
+  useDetailTitle(data?.player.player_name);
   const [error, setError] = useState(initialError || (initialData ? "" : "選手のキャリアを取得できませんでした。"));
   const [loading, setLoading] = useState(false);
   const [year, setYear] = useState("all");

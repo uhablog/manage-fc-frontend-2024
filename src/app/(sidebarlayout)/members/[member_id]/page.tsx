@@ -3,6 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import DisplayUserInfo from "@/app/component/DisplayUserInfo";
 import { MemberDashboardResponse } from "@/types/MemberProfile";
 
+export const metadata = { title: "メンバープロフィール" };
+
 export const dynamic = "force-dynamic";
 
 export default withPageAuthRequired(async function MemberPage({ params }: { params?: Record<string, string | string[]> }) {

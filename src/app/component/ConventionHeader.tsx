@@ -1,4 +1,5 @@
 import { Convention } from "@/types/Convention";
+import { useDetailTitle } from "@/libs/useDetailTitle";
 import ConventionCopyDialog from "./ConventionCopyDialog";
 import ResultExportDialog from "./ResultExportDialog";
 import {
@@ -36,6 +37,7 @@ function a11yProps(index: number) {
 const ConventionHeader = ({id, value, handleChange}: Props) => {
 
   const [convention, setConvention] = useState<Convention>();
+  useDetailTitle(convention?.convention_name);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [conventionName, setConventionName] = useState("");
   const [heldDay, setHeldDay] = useState("");

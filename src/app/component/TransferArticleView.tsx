@@ -5,10 +5,12 @@ import {Alert,Avatar,Box,Button,Chip,CircularProgress,Container,Divider,Stack,Ty
 import {TransferArticle,TransferResponse} from '@/types/TransferNews';
 import {transferBody,transferDate,transferHeadline,transferLabels,transferPhoto} from '@/libs/transferNews';
 import {playerCareerHref} from '@/libs/playerCareerLinks';
+import {useDetailTitle} from '@/libs/useDetailTitle';
 import {TransferOwners} from './TransferNewsParts';
 import ResultExportDialog from './ResultExportDialog';
 export default function TransferArticleView({id,initialData}:{id:string;initialData:TransferArticle|null}) {
   const [article,setArticle]=useState(initialData);
+  useDetailTitle(article?.player.name);
   const [error,setError]=useState(initialData?'':'記事の取得に失敗しました。');
   const [loading,setLoading]=useState(false);
   const [exportOpen,setExportOpen]=useState(false);

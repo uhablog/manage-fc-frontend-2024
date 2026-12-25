@@ -4,6 +4,8 @@ import PlayerCareerView from "@/app/component/PlayerCareerView";
 import { safePlayerReturnPath } from "@/libs/playerCareerLinks";
 import { PlayerCareer } from "@/types/PlayerCareer";
 
+export const metadata = { title: "選手詳細" };
+
 export const dynamic = "force-dynamic";
 
 export default withPageAuthRequired(async function PlayerPage({ params, searchParams }: {

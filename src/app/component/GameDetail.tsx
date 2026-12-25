@@ -11,6 +11,7 @@ import {
 import ButtonAppBar from "./GameDetailAppBar";
 import DisplayComments from "./DisplayComments";
 import { Game } from "@/types/Game";
+import { useDetailTitle } from "@/libs/useDetailTitle";
 import { Comment } from "@/types/Comment";
 import GameResisterScorer from "./GameResisterScorer";
 import { PlayerOption } from "@/types/PlayerOption";
@@ -47,6 +48,9 @@ const GameDetail = ({ id, game_id }: Props) => {
   const [comments, setComments] = useState<Comment[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  useDetailTitle(!error && game?.home_team_name && game.away_team_name
+    ? `${game.home_team_name} vs ${game.away_team_name}`
+    : null);
   const [tab, setTab] = useState<number>(0);
 
   const [resultForm, setResultForm] = useState<ResultFormState>({
